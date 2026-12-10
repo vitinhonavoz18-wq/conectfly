@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as SlugRouteImport } from './routes/$slug'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as DebugHostRouteImport } from './routes/debug-host'
+import { Route as LinsDafneRouteImport } from './routes/lins-dafne'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as PauloFerraroRouteImport } from './routes/paulo-ferraro'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated.index'
@@ -43,6 +44,11 @@ const AuthenticatedRoute = AuthenticatedRouteImport.update({
 const DebugHostRoute = DebugHostRouteImport.update({
   id: '/debug-host',
   path: '/debug-host',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LinsDafneRoute = LinsDafneRouteImport.update({
+  id: '/lins-dafne',
+  path: '/lins-dafne',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -148,6 +154,7 @@ export interface FileRoutesByFullPath {
   '/$slug': typeof SlugRoute
   '/': typeof AuthenticatedIndexRoute
   '/debug-host': typeof DebugHostRoute
+  '/lins-dafne': typeof LinsDafneRoute
   '/login': typeof LoginRoute
   '/paulo-ferraro': typeof PauloFerraroRoute
   '/api/menu-sync': typeof ApiMenuSyncRouteWithChildren
@@ -169,6 +176,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/$slug': typeof SlugRoute
   '/debug-host': typeof DebugHostRoute
+  '/lins-dafne': typeof LinsDafneRoute
   '/login': typeof LoginRoute
   '/paulo-ferraro': typeof PauloFerraroRoute
   '/api/menu-sync': typeof ApiMenuSyncRouteWithChildren
@@ -193,6 +201,7 @@ export interface FileRoutesById {
   '/$slug': typeof SlugRoute
   '/_authenticated': typeof AuthenticatedRouteWithChildren
   '/debug-host': typeof DebugHostRoute
+  '/lins-dafne': typeof LinsDafneRoute
   '/login': typeof LoginRoute
   '/paulo-ferraro': typeof PauloFerraroRoute
   '/api/menu-sync': typeof ApiMenuSyncRouteWithChildren
@@ -218,6 +227,7 @@ export interface FileRouteTypes {
     | '/$slug'
     | '/'
     | '/debug-host'
+    | '/lins-dafne'
     | '/login'
     | '/paulo-ferraro'
     | '/api/menu-sync'
@@ -239,6 +249,7 @@ export interface FileRouteTypes {
   to:
     | '/$slug'
     | '/debug-host'
+    | '/lins-dafne'
     | '/login'
     | '/paulo-ferraro'
     | '/api/menu-sync'
@@ -262,6 +273,7 @@ export interface FileRouteTypes {
     | '/$slug'
     | '/_authenticated'
     | '/debug-host'
+    | '/lins-dafne'
     | '/login'
     | '/paulo-ferraro'
     | '/api/menu-sync'
@@ -286,6 +298,7 @@ export interface RootRouteChildren {
   SlugRoute: typeof SlugRoute
   AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
   DebugHostRoute: typeof DebugHostRoute
+  LinsDafneRoute: typeof LinsDafneRoute
   LoginRoute: typeof LoginRoute
   PauloFerraroRoute: typeof PauloFerraroRoute
   ApiMenuSyncRoute: typeof ApiMenuSyncRouteWithChildren
@@ -323,6 +336,13 @@ declare module '@tanstack/react-router' {
       path: '/debug-host'
       fullPath: '/debug-host'
       preLoaderRoute: typeof DebugHostRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lins-dafne': {
+      id: '/lins-dafne'
+      path: '/lins-dafne'
+      fullPath: '/lins-dafne'
+      preLoaderRoute: typeof LinsDafneRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -486,6 +506,7 @@ const rootRouteChildren: RootRouteChildren = {
   SlugRoute: SlugRoute,
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
   DebugHostRoute: DebugHostRoute,
+  LinsDafneRoute: LinsDafneRoute,
   LoginRoute: LoginRoute,
   PauloFerraroRoute: PauloFerraroRoute,
   ApiMenuSyncRoute: ApiMenuSyncRouteWithChildren,

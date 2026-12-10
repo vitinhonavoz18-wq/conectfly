@@ -66,7 +66,7 @@ export function isMenuOrigin(origin: string | null | undefined): boolean {
 const NOT_A_STORE = new Set([
   "admin", "dashboard", "settings", "create", "restaurants", "pizzerias",
   "templates", "configuracoes", "login", "api", "edit", "export",
-  "debug-host", "paulo-ferraro", "assets", "static", "public", "www", "app",
+  "debug-host", "paulo-ferraro", "lins-dafne", "assets", "static", "public", "www", "app",
   "auth", "logout", "signup", "cadastro", "checkout", "carrinho", "pedido",
   "pedidos", "cardapio", "menu", "mesa", "table", "pagamento", "billing",
   "planos", "plans", "privacidade", "privacy", "termos", "terms", "suporte",

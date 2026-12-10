@@ -78,6 +78,7 @@ describe("redirecionamento do endereço antigo", () => {
       "/robots.txt",
       "/assets/app-123.js",
       "/paulo-ferraro",
+      "/lins-dafne",
       "/debug-host",
       "/checkout",
     ]) {
