@@ -1,0 +1,113 @@
+@import "tailwindcss";
+
+/* Cores tiradas da logo oficial: laranja do contorno, azul das letras, creme do osso. */
+@theme {
+  --color-orange-50: #fff6ec;
+  --color-orange-100: #ffe8d0;
+  --color-orange-200: #ffcf9f;
+  --color-orange-300: #ffb066;
+  --color-orange-400: #ff9433;
+  --color-orange-500: #ff7a0f;
+  --color-orange-600: #f25a0d;
+  --color-orange-700: #c8430a;
+
+  --color-blue-50: #eef3ff;
+  --color-blue-100: #dbe5ff;
+  --color-blue-200: #b5c8ff;
+  --color-blue-400: #4d74f0;
+  --color-blue-500: #2a55e6;
+  --color-blue-600: #1a45dc;
+  --color-blue-700: #1236b8;
+  --color-blue-800: #10298a;
+  --color-blue-900: #0d1f5c;
+  --color-blue-950: #081338;
+
+  --color-cream: #fff7ec;
+  --color-cream-dark: #fbead3;
+
+  --font-display: var(--font-baloo), ui-rounded, system-ui, sans-serif;
+  --font-sans: var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
+
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-float-slow: float 9s ease-in-out infinite;
+  --animate-wiggle: wiggle 2.8s ease-in-out infinite;
+  --animate-marquee: marquee 32s linear infinite;
+  --animate-pulse-ring: pulse-ring 2.4s cubic-bezier(0.2, 0.6, 0.4, 1) infinite;
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); }
+    50% { transform: translateY(-14px) rotate(calc(var(--r, 0deg) + 3deg)); }
+  }
+  @keyframes wiggle {
+    0%, 100% { transform: rotate(-6deg); }
+    50% { transform: rotate(6deg); }
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  @keyframes pulse-ring {
+    0% { transform: scale(0.9); opacity: 0.55; }
+    100% { transform: scale(1.7); opacity: 0; }
+  }
+}
+
+html {
+  overflow-x: clip;
+  scroll-behavior: smooth;
+  scroll-padding-top: 88px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background: var(--color-cream);
+  color: var(--color-blue-950);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--color-orange-300);
+  color: var(--color-blue-950);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-blue-500);
+  outline-offset: 3px;
+  border-radius: 10px;
+}
+
+/* Títulos com o "brilho" arredondado das letras da logo */
+.text-brand-gradient {
+  background: linear-gradient(180deg, #4d74f0 0%, #1a45dc 55%, #10298a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Fundo pontilhado de patinhas bem discreto */
+.bg-paws {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='%23ff7a0f' fill-opacity='0.07'%3E%3Cellipse cx='30' cy='36' rx='9' ry='8'/%3E%3Ccircle cx='18' cy='24' r='4'/%3E%3Ccircle cx='26' cy='18' r='4'/%3E%3Ccircle cx='36' cy='18' r='4'/%3E%3Ccircle cx='43' cy='25' r='4'/%3E%3Cellipse cx='88' cy='96' rx='9' ry='8'/%3E%3Ccircle cx='76' cy='84' r='4'/%3E%3Ccircle cx='84' cy='78' r='4'/%3E%3Ccircle cx='94' cy='78' r='4'/%3E%3Ccircle cx='101' cy='85' r='4'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Quem pede "menos movimento" no celular/computador não vê animações contínuas */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
