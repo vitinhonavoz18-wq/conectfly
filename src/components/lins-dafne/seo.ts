@@ -1,8 +1,15 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
+import { clientSitePath } from "@/lib/site/publicDomain";
 import { endereco, instagram, mapa, marca, seo, TELEFONE_INTERNACIONAL } from "./content";
 
 export const CAMINHO = "/lins-dafne";
+
+/** Endereço público da página: no subdomínio próprio é a raiz, senão /lins-dafne. */
+export function urlPublica(origem: string): string {
+  const host = new URL(origem).hostname;
+  return clientSitePath(host) ? `${origem}/` : `${origem}${CAMINHO}`;
+}
 
 /**
  * Descobre, no servidor, por qual endereço a pessoa abriu o site.
@@ -32,7 +39,7 @@ export const obterOrigem = createServerFn({ method: "GET" }).handler(async () =>
  * dado nenhum.
  */
 export function dadosEstruturados(origem: string | null, logo?: string, imagem?: string) {
-  const url = origem ? `${origem}${CAMINHO}` : undefined;
+  const url = origem ? urlPublica(origem) : undefined;
   const ficha: Record<string, unknown> = {
     "@context": "https://schema.org",
     "@type": "Optician",

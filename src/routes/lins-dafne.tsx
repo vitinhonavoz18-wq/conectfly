@@ -3,7 +3,7 @@ import { LinsDafneSite } from "@/components/lins-dafne/LinsDafneSite";
 import { imagemCompartilhamento, imagemProduto, logo } from "@/components/lins-dafne/assets";
 import { marca, seo } from "@/components/lins-dafne/content";
 import { vitrine3D } from "@/components/lins-dafne/products";
-import { CAMINHO, dadosEstruturados, obterOrigem } from "@/components/lins-dafne/seo";
+import { dadosEstruturados, urlPublica, obterOrigem } from "@/components/lins-dafne/seo";
 
 // Folha de estilo exclusiva da ótica: só é baixada por quem abre esta página.
 import ldCss from "@/components/lins-dafne/theme.css?url";
@@ -24,7 +24,7 @@ export const Route = createFileRoute("/lins-dafne")({
   loader: () => obterOrigem(),
   head: ({ loaderData }) => {
     const origem = loaderData ?? null;
-    const url = origem ? `${origem}${CAMINHO}` : undefined;
+    const url = origem ? urlPublica(origem) : undefined;
     const imagem =
       origem && imagemCompartilhamento ? new URL(imagemCompartilhamento, origem).href : undefined;
 
