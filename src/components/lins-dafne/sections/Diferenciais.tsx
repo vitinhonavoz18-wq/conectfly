@@ -5,7 +5,7 @@ export function Diferenciais() {
   return (
     <section
       id="diferenciais"
-      className="ld-section ld-surface-dark ld-diferenciais"
+      className="ld-section ld-surface-cinza ld-diferenciais"
       aria-labelledby="ld-dif-titulo"
     >
       <div className="ld-container">

@@ -7,8 +7,8 @@ import { VitrineGiratoria } from "./VitrineGiratoria";
  * Primeira tela: a chamada principal à esquerda e a vitrine 3D à direita
  * (no celular, uma embaixo da outra).
  *
- * O fundo é um "estúdio" escuro com um facho de luz champanhe atrás dos
- * óculos, e o contorno da armação da logo desenhado bem de leve — a marca
+ * O fundo é um "estúdio" branco com luz suave atrás dos óculos e chão
+ * levemente cinza, e o contorno da armação da logo desenhado bem de leve — a marca
  * aparece até no cenário.
  */
 export function Hero() {

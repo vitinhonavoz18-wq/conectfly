@@ -44,7 +44,7 @@ export function Instagram() {
   return (
     <section
       id="instagram"
-      className="ld-section ld-surface-light ld-insta"
+      className="ld-section ld-surface-branco ld-insta"
       aria-labelledby="ld-insta-titulo"
     >
       <div className="ld-container">

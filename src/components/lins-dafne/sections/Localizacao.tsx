@@ -42,7 +42,7 @@ export function Localizacao() {
   return (
     <section
       id="visite"
-      className="ld-section ld-surface-dark ld-local"
+      className="ld-section ld-surface-cinza ld-local"
       aria-labelledby="ld-local-titulo"
     >
       <div className="ld-container ld-local__grid">

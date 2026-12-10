@@ -52,7 +52,7 @@ export function Catalogo() {
   return (
     <section
       id="colecao"
-      className="ld-section ld-surface-light ld-catalogo"
+      className="ld-section ld-surface-branco ld-catalogo"
       aria-labelledby="ld-colecao-titulo"
     >
       <div className="ld-container">

@@ -15,9 +15,10 @@ import { WhatsAppFlutuante } from "./sections/WhatsAppFlutuante";
  * ótica valem só aqui dentro. O painel do SiteCreatorFly e o site do
  * advogado, que moram no mesmo sistema, não são afetados.
  *
- * Ritmo de fundo: escuro (abertura) → claro (catálogo) → escuro
- * (diferenciais) → claro (Instagram) → escuro (endereço). Como uma vitrine
- * que alterna veludo preto e mármore claro para cada peça se destacar.
+ * Ritmo de fundo: branco (abertura) → branco (catálogo) → cinza claro
+ * (diferenciais) → branco (Instagram) → cinza claro (endereço) → cinza
+ * (rodapé). Como uma loja de paredes brancas e bancadas cinza: quem brilha é
+ * o produto e o dourado da marca.
  */
 export function LinsDafneSite() {
   const raiz = useRef<HTMLDivElement>(null);

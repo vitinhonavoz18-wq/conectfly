@@ -34,7 +34,7 @@ export const Route = createFileRoute("/lins-dafne")({
         { name: "description", content: seo.descricao },
         { name: "author", content: marca.nome },
         { name: "robots", content: "index, follow, max-image-preview:large" },
-        { name: "theme-color", content: "#0b0a09" },
+        { name: "theme-color", content: "#ffffff" },
         { name: "geo.region", content: "BR-BA" },
         { name: "geo.placename", content: "Salvador" },
         { name: "format-detection", content: "telephone=no" },
