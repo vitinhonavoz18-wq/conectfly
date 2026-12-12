@@ -65,7 +65,7 @@ export function Cabecalho() {
         </nav>
 
         <a
-          className="ld-btn ld-btn--ghost ld-header__cta"
+          className="ld-btn ld-btn--wa ld-header__cta"
           href={linkWhatsApp(mensagens.geral)}
           target="_blank"
           rel="noopener noreferrer"
@@ -104,7 +104,7 @@ export function Cabecalho() {
           </ul>
         </nav>
         <a
-          className="ld-btn ld-btn--gold"
+          className="ld-btn ld-btn--wa"
           href={linkWhatsApp(mensagens.geral)}
           target="_blank"
           rel="noopener noreferrer"

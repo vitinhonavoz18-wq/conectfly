@@ -231,7 +231,7 @@ function CardProduto({ produto, categoria }: { produto: Produto; categoria: stri
         )}
 
         <a
-          className="ld-btn ld-btn--dark ld-card__cta"
+          className="ld-btn ld-btn--wa ld-card__cta"
           href={linkWhatsApp(mensagens.produto(nome))}
           target="_blank"
           rel="noopener noreferrer"

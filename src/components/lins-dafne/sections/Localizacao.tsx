@@ -81,7 +81,7 @@ export function Localizacao() {
               Como chegar
             </a>
             <a
-              className="ld-btn ld-btn--ghost"
+              className="ld-btn ld-btn--wa"
               href={linkWhatsApp(mensagens.visita)}
               target="_blank"
               rel="noopener noreferrer"

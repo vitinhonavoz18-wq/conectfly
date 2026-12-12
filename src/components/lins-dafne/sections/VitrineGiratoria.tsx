@@ -219,7 +219,7 @@ export function VitrineGiratoria() {
           ))}
         </div>
         <a
-          className="ld-link-cta"
+          className="ld-link-cta ld-link-cta--wa"
           href={linkWhatsApp(mensagens.produto(nome))}
           target="_blank"
           rel="noopener noreferrer"

@@ -67,7 +67,7 @@ export function Hero() {
             </a>
             <a
               href={linkWhatsApp(mensagens.especialista)}
-              className="ld-btn ld-btn--ghost"
+              className="ld-btn ld-btn--wa"
               target="_blank"
               rel="noopener noreferrer"
             >

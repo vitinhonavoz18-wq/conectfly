@@ -217,7 +217,9 @@ function texturaTartaruga() {
   const c = document.createElement("canvas");
   c.width = c.height = 512;
   const ctx = c.getContext("2d")!;
-  ctx.fillStyle = "#4e260f";
+  // Fundo âmbar translúcido com "nuvens" escuras alongadas no sentido do
+  // corte da placa de acetato — é assim que o tartaruga real se forma.
+  ctx.fillStyle = "#5a2c0e";
   ctx.fillRect(0, 0, 512, 512);
   // Semente fixa: a estampa é sempre a mesma, no carrossel e no catálogo.
   let semente = 7;
@@ -228,9 +230,10 @@ function texturaTartaruga() {
   // Três camadas, da maior e mais borrada para a menor e mais nítida — é o
   // que dá a profundidade do acetato tartaruga de verdade.
   const camadas: [number, number, number, number, string[]][] = [
-    [14, 90, 30, 70, ["rgba(150,82,30,0.55)", "rgba(28,10,3,0.5)"]],
-    [7, 200, 10, 34, ["rgba(176,104,40,0.55)", "rgba(24,8,2,0.6)", "rgba(120,60,20,0.5)"]],
-    [3, 260, 4, 12, ["rgba(205,140,62,0.45)", "rgba(20,6,1,0.55)"]],
+    [18, 70, 40, 80, ["rgba(170,96,34,0.5)", "rgba(22,8,2,0.62)"]],
+    [9, 180, 12, 40, ["rgba(196,120,48,0.45)", "rgba(18,6,1,0.7)", "rgba(96,44,14,0.55)"]],
+    [4, 320, 3, 12, ["rgba(222,156,74,0.4)", "rgba(14,4,1,0.6)"]],
+    [1.5, 260, 1, 4, ["rgba(240,180,100,0.35)", "rgba(10,3,0,0.5)"]],
   ];
   for (const [borrao, qtd, rMin, rVar, cores] of camadas) {
     ctx.filter = `blur(${borrao}px)`;
@@ -240,14 +243,23 @@ function texturaTartaruga() {
       const r = rMin + aleatorio() * rVar;
       ctx.fillStyle = cores[Math.floor(aleatorio() * cores.length)];
       ctx.beginPath();
-      ctx.ellipse(x, y, r, r * (0.35 + aleatorio() * 0.5), aleatorio() * Math.PI, 0, Math.PI * 2);
+      // Manchas esticadas na horizontal, com pouca variação de ângulo.
+      ctx.ellipse(
+        x,
+        y,
+        r * 1.6,
+        r * (0.3 + aleatorio() * 0.4),
+        (aleatorio() - 0.5) * 0.7,
+        0,
+        Math.PI * 2,
+      );
       ctx.fill();
     }
   }
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.repeat.set(2.2, 2.2);
+  t.repeat.set(1.6, 1.6);
   return t;
 }
 
@@ -266,13 +278,14 @@ function texturaDegrade() {
   return new THREE.CanvasTexture(c);
 }
 
-function materiais(spec: GlassesSpec, kit: Kit) {
+function materiais(spec: GlassesSpec, kit: Kit, alta: boolean) {
   const guardar = <T extends THREE.Material>(m: T) => {
     kit.materiais.push(m);
     return m;
   };
 
   let armacao: THREE.Material;
+  let brilhoCristal: THREE.Material | null = null;
   if (spec.finish === "metal") {
     armacao = guardar(metal(spec.frame));
   } else if (spec.finish === "tortoise") {
@@ -282,32 +295,52 @@ function materiais(spec: GlassesSpec, kit: Kit) {
       new THREE.MeshPhysicalMaterial({
         color: "#ffffff",
         map: tex,
-        roughness: 0.2,
+        roughness: 0.18,
         clearcoat: 1,
-        clearcoatRoughness: 0.05,
+        clearcoatRoughness: 0.02,
+        specularIntensity: 0.9,
       }),
     );
   } else if (spec.finish === "crystal") {
-    const claro = new THREE.Color(spec.frame).getHSL({ h: 0, s: 0, l: 0 }).l > 0.8;
+    // Acetato cristal (transparente) ou translúcido (mel): a luz atravessa
+    // a peça e ganha cor pelo caminho, como num copo de vidro colorido.
+    const claro = new THREE.Color(spec.frame).getHSL({ h: 0, s: 0, l: 0 }).l > 0.6;
+    // Duas camadas: o "corpo" colorido, quase transparente, e por cima uma
+    // película que só carrega os reflexos do estúdio (somados à luz, nunca
+    // escurecendo). É isso que faz o acetato cristal parecer vidro — dá para
+    // ver o fundo através dele, mas as quinas brilham.
     armacao = guardar(
       new THREE.MeshPhysicalMaterial({
         color: spec.frame,
-        roughness: 0.08,
-        clearcoat: 1,
-        clearcoatRoughness: 0.04,
+        roughness: 0.1,
         transparent: true,
-        opacity: claro ? 0.24 : 0.9,
-        depthWrite: !claro,
-        envMapIntensity: claro ? 0.8 : 1.2,
+        opacity: claro ? 0.2 : 0.8,
+        depthWrite: false,
+        envMapIntensity: 0.6,
+      }),
+    );
+    brilhoCristal = guardar(
+      new THREE.MeshPhysicalMaterial({
+        color: claro
+          ? "#ffffff"
+          : new THREE.Color(spec.frame).lerp(new THREE.Color("#ffffff"), 0.6),
+        metalness: 1,
+        roughness: 0.06,
+        transparent: true,
+        opacity: claro ? 0.55 : 0.4,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        envMapIntensity: 1.4,
       }),
     );
   } else {
     armacao = guardar(
       new THREE.MeshPhysicalMaterial({
         color: spec.frame,
-        roughness: 0.14,
+        roughness: 0.12,
         clearcoat: 1,
-        clearcoatRoughness: 0.05,
+        clearcoatRoughness: 0.02,
+        specularIntensity: 1,
       }),
     );
   }
@@ -329,18 +362,20 @@ function materiais(spec: GlassesSpec, kit: Kit) {
     }),
   );
 
+  // Lente incolor (grau) quase some; lente escura (sol) é película colorida.
+  const incolor = spec.lensOpacity < 0.3;
   const lente = guardar(
     new THREE.MeshPhysicalMaterial({
       color: spec.lensTint,
       roughness: 0.02,
       metalness: 0,
-      clearcoat: 1,
-      clearcoatRoughness: 0.02,
+      clearcoat: incolor ? 1 : 0.5,
+      clearcoatRoughness: incolor ? 0.02 : 0.08,
       transparent: true,
-      opacity: spec.lensOpacity,
+      opacity: incolor ? spec.lensOpacity * 0.8 : spec.lensOpacity,
       side: THREE.DoubleSide,
       depthWrite: false,
-      envMapIntensity: 1.8,
+      envMapIntensity: incolor ? 1.8 : 1.1,
       specularIntensity: 1,
     }),
   ) as THREE.MeshPhysicalMaterial;
@@ -356,10 +391,10 @@ function materiais(spec: GlassesSpec, kit: Kit) {
   const reflexo = guardar(
     new THREE.MeshPhysicalMaterial({
       color: "#ffffff",
-      roughness: 0.04,
+      roughness: 0.12,
       metalness: 1,
       transparent: true,
-      opacity: spec.lensOpacity < 0.3 ? 0.1 : 0.16,
+      opacity: incolor ? 0.14 : 0.08,
       side: THREE.FrontSide,
       depthWrite: false,
       envMapIntensity: 2.2,
@@ -387,7 +422,7 @@ function materiais(spec: GlassesSpec, kit: Kit) {
     }),
   );
 
-  return { armacao, metalico, haste, ponteira, lente, reflexo, borda, silicone };
+  return { armacao, brilhoCristal, metalico, haste, ponteira, lente, reflexo, borda, silicone };
 }
 
 function metal(cor: string) {
@@ -397,11 +432,11 @@ function metal(cor: string) {
   // um espelho preto sem leitura. Fica com um pouco de "verniz".
   return new THREE.MeshPhysicalMaterial({
     color: c,
-    metalness: luz < 0.15 ? 0.55 : 1,
-    roughness: luz < 0.15 ? 0.32 : 0.24,
-    clearcoat: luz < 0.15 ? 0.7 : 0.2,
-    clearcoatRoughness: 0.1,
-    envMapIntensity: 1.25,
+    metalness: luz < 0.15 ? 0.5 : 1,
+    roughness: luz < 0.15 ? 0.28 : 0.14,
+    clearcoat: luz < 0.15 ? 1 : 0.35,
+    clearcoatRoughness: 0.04,
+    envMapIntensity: luz < 0.15 ? 1.3 : 1.7,
   });
 }
 
@@ -419,7 +454,7 @@ export function criarOculos(spec: GlassesSpec, qualidade: Qualidade = "alta"): M
   };
   const alta = qualidade === "alta";
   const nPontos = alta ? 128 : 80;
-  const mat = materiais(spec, kit);
+  const mat = materiais(spec, kit, alta);
 
   const raiz = new THREE.Group() as ModeloOculos;
   const frente = new THREE.Group();
@@ -474,9 +509,9 @@ export function criarOculos(spec: GlassesSpec, qualidade: Qualidade = "alta"): M
           new THREE.ExtrudeGeometry(forma, {
             depth: profundidade,
             bevelEnabled: true,
-            bevelThickness: 0.012,
-            bevelSize: 0.006,
-            bevelSegments: alta ? 4 : 2,
+            bevelThickness: 0.01,
+            bevelSize: 0.0045,
+            bevelSegments: alta ? 5 : 2,
             curveSegments: 1,
           }),
         ),
@@ -541,7 +576,8 @@ export function criarOculos(spec: GlassesSpec, qualidade: Qualidade = "alta"): M
         }),
       );
       const r1 = new THREE.Mesh(geo, mat.metalico);
-      r1.position.set(lado * (s.w / 2 + rim * 0.15), s.h / 2 + rim * 0.55, profundidade + 0.014);
+      // Fica no canto de cima, por dentro da curva do aro (não "flutuando").
+      r1.position.set(lado * (s.w / 2 - 0.035), s.h / 2 + rim * 0.45, profundidade + 0.014);
       r1.rotation.z = lado * -0.12;
       olho.add(r1);
     }
@@ -686,8 +722,9 @@ export function criarOculos(spec: GlassesSpec, qualidade: Qualidade = "alta"): M
               caminho,
               alta ? 48 : 28,
               8,
-              () => 0.008,
-              () => (semAro ? 0.013 : 0.011),
+              // Haste de metal achatada (lâmina), como nas fotos — não um fio.
+              () => 0.0055,
+              () => (semAro ? 0.016 : 0.015),
               0,
               corte + 0.02,
             ),
@@ -744,6 +781,19 @@ export function criarOculos(spec: GlassesSpec, qualidade: Qualidade = "alta"): M
       pino.position.set(p.x + lado * 0.018, p.y, p.z);
       pino.rotation.z = Math.PI / 2;
       raiz.add(pino);
+    }
+  }
+
+  // Acetato cristal/mel: duplica cada peça de acetato com a película de brilho.
+  if (mat.brilhoCristal) {
+    const pecas: THREE.Mesh[] = [];
+    raiz.traverse((o) => {
+      if (o instanceof THREE.Mesh && o.material === mat.armacao) pecas.push(o);
+    });
+    for (const peca of pecas) {
+      const brilho = new THREE.Mesh(peca.geometry, mat.brilhoCristal);
+      brilho.renderOrder = 4;
+      peca.add(brilho);
     }
   }
 

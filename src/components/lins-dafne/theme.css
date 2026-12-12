@@ -25,8 +25,9 @@
   font-weight: 500;
   font-display: swap;
   src: url("/fontes/cormorant-garamond-500-latin.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308,
-    U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
   font-family: "Cormorant Garamond";
@@ -34,7 +35,8 @@
   font-weight: 500;
   font-display: swap;
   src: url("/fontes/cormorant-garamond-500-latin-ext.woff2") format("woff2");
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+20A0-20C0,
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+20A0-20C0,
     U+2C60-2C7F, U+A720-A7FF;
 }
 @font-face {
@@ -43,8 +45,9 @@
   font-weight: 400;
   font-display: swap;
   src: url("/fontes/manrope-400-latin.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308,
-    U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
   font-family: "Manrope";
@@ -52,8 +55,9 @@
   font-weight: 600;
   font-display: swap;
   src: url("/fontes/manrope-600-latin.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308,
-    U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
   font-family: "Manrope";
@@ -61,8 +65,9 @@
   font-weight: 700;
   font-display: swap;
   src: url("/fontes/manrope-700-latin.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308,
-    U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 @layer components {
@@ -85,7 +90,14 @@
     --ld-gold-deep: #8c6a2a;
     --ld-gold-light: #e2c890;
     --ld-silver: #b9bcc1;
-    --ld-gold-grad: linear-gradient(100deg, #8c6a2a 0%, #c9a45c 40%, #a88234 62%, #d6b676 82%, #8c6a2a 100%);
+    --ld-gold-grad: linear-gradient(
+      100deg,
+      #8c6a2a 0%,
+      #c9a45c 40%,
+      #a88234 62%,
+      #d6b676 82%,
+      #8c6a2a 100%
+    );
     --ld-serif: "Cormorant Garamond", "Times New Roman", Georgia, serif;
     --ld-sans: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     --ld-radius: 22px;
@@ -503,8 +515,7 @@
     justify-content: center;
     padding: calc(var(--ld-header-h) + 28px) 0 64px;
     background:
-      radial-gradient(110% 80% at 72% 42%, #ffffff 0%, #f6f6f5 45%, #ebebe9 85%),
-      var(--ld-snow);
+      radial-gradient(110% 80% at 72% 42%, #ffffff 0%, #f6f6f5 45%, #ebebe9 85%), var(--ld-snow);
     overflow: hidden;
     isolation: isolate;
   }
@@ -521,7 +532,12 @@
     width: min(60vw, 880px);
     aspect-ratio: 1;
     border-radius: 50%;
-    background: radial-gradient(closest-side, rgba(255, 255, 255, 1), rgba(255, 255, 255, 0.6) 50%, transparent 72%);
+    background: radial-gradient(
+      closest-side,
+      rgba(255, 255, 255, 1),
+      rgba(255, 255, 255, 0.6) 50%,
+      transparent 72%
+    );
   }
   .ld-hero__rings {
     position: absolute;
@@ -714,7 +730,12 @@
     aspect-ratio: 1.5;
     transform: translate(-50%, -50%);
     border-radius: 50%;
-    background: radial-gradient(closest-side, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.4) 60%, transparent);
+    background: radial-gradient(
+      closest-side,
+      rgba(255, 255, 255, 0.95),
+      rgba(255, 255, 255, 0.4) 60%,
+      transparent
+    );
   }
   .ld-vitrine__pedestal {
     position: absolute;
@@ -1344,8 +1365,7 @@
     padding: clamp(28px, 4vw, 44px);
     border-radius: var(--ld-radius);
     background:
-      radial-gradient(80% 120% at 100% 0%, rgba(226, 200, 144, 0.22), transparent 60%),
-      #fff;
+      radial-gradient(80% 120% at 100% 0%, rgba(226, 200, 144, 0.22), transparent 60%), #fff;
     border: 1px solid rgba(179, 139, 63, 0.3);
     box-shadow: var(--ld-shadow-soft);
   }
@@ -1797,5 +1817,410 @@
   to {
     opacity: 1;
     transform: none;
+  }
+}
+
+/* =============================================================================
+ * CAMADA "CINZA PREMIUM" (dezembro/2026)
+ *
+ * Inspirada no mockup oficial da logo: letras douradas sobre uma parede cinza
+ * texturizada, com um foco de luz por cima e as bordas mais escuras. O cinza
+ * existe para o dourado brilhar — como joia exposta numa vitrine de concreto,
+ * e não numa caixa branca, onde o ouro "some".
+ *
+ * Efeitos usados (todos leves, só CSS, sem imagem pesada para baixar):
+ *  - textura de parede (ruído fino, gerado por código);
+ *  - foco de luz de galeria vindo de cima, com bordas escurecidas (vinheta);
+ *  - letras douradas com brilho metálico que passa devagar (como reflexo
+ *    correndo no metal), e uma leve sombra que "descola" o texto da parede;
+ *  - títulos com efeito "gravado" (relevo de luz embaixo da letra);
+ *  - cards com acabamento de metal escovado cinza e filete dourado;
+ *  - rodapé em grafite, onde a logo dourada ganha o maior contraste.
+ *
+ * Fica no fim do arquivo: com a mesma força de regra, o que vem depois vence.
+ * Para voltar ao visual claro anterior, basta apagar este bloco.
+ * ========================================================================== */
+@layer components {
+  .ld-root {
+    --ld-wall: #cfcfcd;
+    --ld-wall-light: #e4e4e2;
+    --ld-wall-dark: #a9a9a7;
+    --ld-charcoal: #333336;
+    --ld-charcoal-2: #444447;
+    --ld-text: #1d1d1f;
+    --ld-muted: #545458;
+    --ld-line: rgba(29, 29, 31, 0.12);
+    --ld-line-strong: rgba(29, 29, 31, 0.2);
+    --ld-gold: #c39540;
+    --ld-gold-deep: #7d5c1e;
+    --ld-gold-light: #ecd39a;
+    --ld-gold-grad: linear-gradient(
+      100deg,
+      #6f4f15 0%,
+      #b48633 22%,
+      #d9b464 38%,
+      #a57a2e 52%,
+      #cfa555 68%,
+      #8a6322 84%,
+      #6f4f15 100%
+    );
+    --ld-wa: #1fb256;
+    --ld-wa-claro: #2fd06b;
+    /* Ruído fino de parede (SVG gerado; ~400 bytes). */
+    --ld-noise: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0.55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    --ld-shadow-soft: 0 26px 50px -30px rgba(20, 20, 24, 0.45);
+    background: var(--ld-wall);
+  }
+
+  /* Textura sobre qualquer superfície cinza ------------------------------- */
+  .ld-hero,
+  .ld-surface-branco,
+  .ld-surface-cinza,
+  .ld-footer {
+    position: relative;
+    isolation: isolate;
+  }
+  .ld-hero::after,
+  .ld-surface-branco::after,
+  .ld-surface-cinza::after,
+  .ld-footer::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image: var(--ld-noise);
+    background-size: 180px 180px;
+    opacity: 0.16;
+    mix-blend-mode: multiply;
+  }
+
+  /* Primeira tela: parede cinza com foco de luz ---------------------------- */
+  .ld-hero {
+    background:
+      radial-gradient(55% 50% at 64% 36%, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 70%),
+      radial-gradient(45% 40% at 22% 30%, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0) 70%),
+      radial-gradient(130% 110% at 50% 30%, #d4d4d2 0%, #bfbfbd 55%, #9c9c9a 100%);
+  }
+  .ld-hero::before {
+    /* Cone de luz de galeria, de cima para baixo. */
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: -10%;
+    left: 50%;
+    width: min(120vw, 1500px);
+    height: 90%;
+    transform: translateX(-38%);
+    pointer-events: none;
+    background: conic-gradient(
+      from 180deg at 50% 0%,
+      transparent 152deg,
+      rgba(255, 255, 255, 0.2) 172deg,
+      rgba(255, 255, 255, 0.3) 180deg,
+      rgba(255, 255, 255, 0.2) 188deg,
+      transparent 208deg
+    );
+    filter: blur(18px);
+    animation: ld-respira 9s ease-in-out infinite;
+  }
+  .ld-hero__glow {
+    background: radial-gradient(
+      closest-side,
+      rgba(255, 255, 255, 0.6),
+      rgba(255, 255, 255, 0.22) 55%,
+      transparent 75%
+    );
+  }
+  .ld-hero__rings {
+    stroke: rgba(255, 255, 255, 0.35);
+  }
+  .ld-hero__floor {
+    background: linear-gradient(to bottom, rgba(150, 150, 148, 0), rgba(140, 140, 138, 0.45));
+  }
+  .ld-vitrine__spot {
+    background: radial-gradient(
+      closest-side,
+      rgba(255, 255, 255, 0.75),
+      rgba(255, 255, 255, 0.25) 60%,
+      transparent
+    );
+  }
+
+  /* Dourado metálico com brilho que corre --------------------------------- */
+  .ld-gold-text {
+    background: var(--ld-gold-grad);
+    background-size: 260% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    /* Sem sombra de texto: com a letra "vazada" ela apareceria por dentro. */
+    text-shadow: none;
+    animation: ld-brilho-ouro 7s ease-in-out infinite;
+  }
+  .ld-eyebrow {
+    color: var(--ld-gold-deep);
+  }
+  .ld-eyebrow::before,
+  .ld-section-head--center .ld-eyebrow::after {
+    height: 1px;
+    background: var(--ld-gold-grad);
+    opacity: 1;
+  }
+
+  /* Títulos com relevo, como letra gravada na parede */
+  .ld-h2,
+  .ld-hero__title {
+    text-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.55),
+      0 10px 24px rgba(0, 0, 0, 0.08);
+  }
+
+  /* Logo: "descola" da parede como as letras 3D do mockup */
+  .ld-header__logo img {
+    filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.4))
+      drop-shadow(0 6px 8px rgba(30, 24, 10, 0.28));
+  }
+
+  /* Cabeçalho ao rolar: vidro cinza com filete dourado */
+  .ld-header[data-scrolled="true"] {
+    background: rgba(206, 206, 204, 0.82);
+    box-shadow:
+      0 1px 0 rgba(195, 149, 64, 0.35),
+      0 14px 30px -24px rgba(20, 20, 24, 0.5);
+  }
+  .ld-mobile-menu {
+    background:
+      radial-gradient(90% 50% at 50% 0%, rgba(255, 255, 255, 0.6), transparent 70%),
+      rgba(208, 208, 206, 0.98);
+  }
+
+  /* Seções ---------------------------------------------------------------- */
+  .ld-surface-branco {
+    background: radial-gradient(
+      80% 60% at 50% 0%,
+      #ededeb 0%,
+      var(--ld-wall-light) 45%,
+      #d6d6d4 100%
+    );
+  }
+  .ld-surface-cinza {
+    background:
+      radial-gradient(70% 50% at 50% 0%, rgba(255, 255, 255, 0.5), transparent 70%),
+      linear-gradient(180deg, #c9c9c7 0%, #bdbdbb 100%);
+  }
+  /* Filete dourado separando as seções, que some nas pontas */
+  .ld-surface-branco::before,
+  .ld-surface-cinza::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 8%;
+    right: 8%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(195, 149, 64, 0.65), transparent);
+  }
+
+  /* Botões em superfície cinza */
+  .ld-btn--ghost {
+    background: rgba(255, 255, 255, 0.55);
+    border-color: rgba(29, 29, 31, 0.18);
+  }
+  .ld-btn--ghost:hover {
+    background: rgba(255, 255, 255, 0.85);
+  }
+  .ld-btn--gold {
+    color: #1d170a;
+    background: linear-gradient(100deg, #a77d33, #f0d79e 40%, #c39540 62%, #e3c27c 82%, #a77d33);
+    background-size: 220% 100%;
+    box-shadow:
+      0 14px 30px -14px rgba(120, 86, 24, 0.7),
+      inset 0 1px 0 rgba(255, 255, 255, 0.55),
+      inset 0 -1px 0 rgba(90, 64, 16, 0.25);
+  }
+  .ld-btn--dark {
+    background: linear-gradient(180deg, #47474a, #2d2d30);
+    border-color: #2d2d30;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  }
+  .ld-round-btn {
+    background: linear-gradient(180deg, #ffffff, #ececea);
+  }
+
+  /* WHATSAPP: todo botão que abre conversa é verde -------------------------
+   * Verde = "conversar", em qualquer lugar do site. O cliente aprende a cor
+   * na primeira tela e acha o botão sem ler, como a placa verde de saída. */
+  .ld-root .ld-btn--wa {
+    color: #fff;
+    border-color: transparent;
+    background: linear-gradient(180deg, var(--ld-wa-claro) 0%, var(--ld-wa) 100%);
+    box-shadow:
+      0 14px 28px -14px rgba(18, 140, 64, 0.75),
+      inset 0 1px 0 rgba(255, 255, 255, 0.35),
+      inset 0 -1px 0 rgba(0, 70, 30, 0.25);
+    text-shadow: 0 1px 1px rgba(0, 60, 25, 0.25);
+  }
+  .ld-root .ld-btn--wa:hover {
+    transform: translateY(-2px);
+    background: linear-gradient(180deg, #3ad977 0%, #22bf5d 100%);
+    box-shadow:
+      0 20px 34px -16px rgba(18, 140, 64, 0.85),
+      inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  }
+  .ld-root .ld-btn--wa .ld-icon,
+  .ld-root .ld-btn--wa .ld-icon[data-wa] {
+    color: #fff;
+  }
+  .ld-root .ld-link-cta--wa {
+    padding: 11px 18px;
+    border: 0;
+    border-radius: 999px;
+    color: #fff;
+    background: linear-gradient(180deg, var(--ld-wa-claro), var(--ld-wa));
+    box-shadow: 0 12px 24px -14px rgba(18, 140, 64, 0.8);
+    transition:
+      transform 0.35s var(--ld-ease),
+      box-shadow 0.35s var(--ld-ease);
+  }
+  .ld-root .ld-link-cta--wa .ld-icon {
+    color: #fff;
+  }
+  .ld-root .ld-link-cta--wa:hover {
+    color: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 16px 28px -14px rgba(18, 140, 64, 0.9);
+  }
+
+  /* Abas e filtros */
+  .ld-tabs {
+    background: rgba(255, 255, 255, 0.45);
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08);
+  }
+  .ld-chip {
+    background: rgba(255, 255, 255, 0.6);
+  }
+
+  /* Cards: metal escovado cinza com filete dourado ------------------------ */
+  .ld-card {
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.65), rgba(255, 255, 255, 0) 40%),
+      linear-gradient(180deg, #f1f1ef, #e1e1df);
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.8) inset,
+      0 24px 46px -30px rgba(20, 20, 24, 0.5),
+      0 0 0 1px rgba(29, 29, 31, 0.06);
+  }
+  .ld-card:hover {
+    border-color: rgba(195, 149, 64, 0.65);
+    box-shadow:
+      0 0 0 1px rgba(195, 149, 64, 0.45),
+      0 34px 60px -32px rgba(20, 20, 24, 0.6);
+  }
+  .ld-card__media {
+    background:
+      radial-gradient(70% 55% at 50% 30%, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0) 70%),
+      linear-gradient(180deg, #e6e6e4 0%, #cfcfcd 100%);
+  }
+  .ld-card__media::after {
+    background: linear-gradient(90deg, transparent, rgba(195, 149, 64, 0.55), transparent);
+  }
+
+  /* Diferenciais */
+  .ld-dif {
+    background: linear-gradient(180deg, #f0f0ee, #e3e3e1);
+  }
+  .ld-dif:hover {
+    background: linear-gradient(180deg, #f7f7f6, #e9e9e7);
+  }
+  .ld-dif__icon {
+    color: var(--ld-gold-deep);
+    border: 1px solid transparent;
+    background:
+      radial-gradient(circle at 30% 25%, #ffffff, #e2e2e0 75%) padding-box,
+      var(--ld-gold-grad) border-box;
+    box-shadow: 0 10px 20px -12px rgba(120, 86, 24, 0.45);
+  }
+
+  /* Chamada da receita: placa grafite onde o dourado acende */
+  .ld-receita {
+    background:
+      radial-gradient(70% 120% at 100% 0%, rgba(236, 211, 154, 0.18), transparent 60%),
+      linear-gradient(180deg, #48484b, #2f2f32);
+    border: 1px solid rgba(195, 149, 64, 0.45);
+    color: #e9e9e7;
+    box-shadow: 0 30px 60px -34px rgba(10, 10, 12, 0.7);
+  }
+  .ld-receita .ld-receita__title,
+  .ld-receita h3 {
+    color: #fff;
+  }
+  .ld-receita p {
+    color: #c9c9c7;
+  }
+
+  /* Instagram e endereço */
+  .ld-insta-perfil {
+    background: radial-gradient(80% 60% at 50% 30%, #f4f4f2, #d9d9d7 85%);
+  }
+  .ld-endereco {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.55));
+    border-color: rgba(255, 255, 255, 0.7);
+    box-shadow: var(--ld-shadow-soft);
+  }
+
+  /* Rodapé: grafite, para a logo dourada brilhar ao máximo ---------------- */
+  .ld-footer {
+    background:
+      radial-gradient(60% 70% at 20% 0%, rgba(255, 255, 255, 0.1), transparent 70%),
+      linear-gradient(180deg, var(--ld-charcoal-2), var(--ld-charcoal));
+    color: #b9b9b7;
+    border-top: 1px solid rgba(195, 149, 64, 0.4);
+  }
+  .ld-footer::after {
+    opacity: 0.22;
+    mix-blend-mode: overlay;
+  }
+  .ld-footer__marca img {
+    filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.45));
+  }
+  .ld-footer__col h2 {
+    color: var(--ld-gold-light);
+  }
+  .ld-footer__col a {
+    color: #e6e6e4;
+  }
+  .ld-footer__col a:hover {
+    color: var(--ld-gold-light);
+  }
+  .ld-footer__bottom {
+    border-top-color: rgba(255, 255, 255, 0.12);
+  }
+  .ld-footer a {
+    color: inherit;
+  }
+
+  @keyframes ld-brilho-ouro {
+    0%,
+    100% {
+      background-position: 0% 50%;
+    }
+    50% {
+      background-position: 100% 50%;
+    }
+  }
+  @keyframes ld-respira {
+    0%,
+    100% {
+      opacity: 0.75;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ld-gold-text,
+    .ld-hero::before {
+      animation: none;
+    }
   }
 }
