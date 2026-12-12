@@ -22,6 +22,7 @@ export const RESERVED_SITE_PATHS = [
   "export",
   "debug-host",
   "paulo-ferraro",
+  "lins-dafne",
   // Palavras que o site usa ou pode vir a usar como página, e que confundiriam
   // o cliente se fossem o nome de uma loja ("conectfly.com.br/checkout" tem
   // que ser o caixa, não uma lanchonete). "mesa", "table" e "m" já têm

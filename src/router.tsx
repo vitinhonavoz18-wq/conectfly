@@ -1,5 +1,6 @@
 import { createRouter, useRouter } from "@tanstack/react-router";
 import { routeTree } from "./routeTree.gen";
+import { clientSiteRewrite } from "./lib/site/publicDomain";
 
 function DefaultErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   const router = useRouter();
@@ -61,6 +62,12 @@ export const getRouter = () => {
     scrollRestoration: true,
     defaultPreloadStaleTime: 0,
     defaultErrorComponent: DefaultErrorComponent,
+    // Subdomínios de sites de clientes (ex.: linsedafne.conectfly.com.br)
+    // abrem o site direto em "/" — ver src/lib/site/publicDomain.ts.
+    rewrite: {
+      input: ({ url }) => clientSiteRewrite(url, "entrada"),
+      output: ({ url }) => clientSiteRewrite(url, "saida"),
+    },
   });
 
   return router;

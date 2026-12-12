@@ -66,7 +66,7 @@ export function isMenuOrigin(origin: string | null | undefined): boolean {
 const NOT_A_STORE = new Set([
   "admin", "dashboard", "settings", "create", "restaurants", "pizzerias",
   "templates", "configuracoes", "login", "api", "edit", "export",
-  "debug-host", "paulo-ferraro", "assets", "static", "public", "www", "app",
+  "debug-host", "paulo-ferraro", "lins-dafne", "assets", "static", "public", "www", "app",
   "auth", "logout", "signup", "cadastro", "checkout", "carrinho", "pedido",
   "pedidos", "cardapio", "menu", "mesa", "table", "pagamento", "billing",
   "planos", "plans", "privacidade", "privacy", "termos", "terms", "suporte",
@@ -115,4 +115,49 @@ export function menuDomainRedirect(
   if (isReservedPath(segment)) return null;
 
   return { location: `${MENU_ORIGIN}/${segment}${url.search}${url.hash}`, status: 301 };
+}
+
+/**
+ * SITES DE CLIENTES COM ENDEREÇO PRÓPRIO
+ *
+ * Alguns sites feitos sob medida (não cardápios) moram numa rota fixa deste
+ * programa, como /lins-dafne. Para o cliente divulgar um endereço curto, um
+ * subdomínio pode abrir esse site direto na página inicial:
+ *   linsedafne.conectfly.com.br  →  mostra o mesmo que /lins-dafne
+ *
+ * A barra de endereço continua mostrando só "linsedafne.conectfly.com.br" —
+ * é como a loja ter a porta da rua com o próprio letreiro, mesmo estando
+ * dentro do mesmo prédio.
+ *
+ * Para valer, o subdomínio também precisa estar ligado a este programa na
+ * Cloudflare (Workers → conectfly → Domains & Routes → Custom Domain).
+ */
+export const CLIENT_SITE_HOSTS: Readonly<Record<string, string>> = {
+  "linsedafne.conectfly.com.br": "/lins-dafne",
+};
+
+/** Rota do site de cliente servido por este endereço, se houver. */
+export function clientSitePath(hostname: string): string | null {
+  return CLIENT_SITE_HOSTS[hostname.toLowerCase()] ?? null;
+}
+
+/**
+ * Tradução de endereço usada pelo roteador. Num subdomínio de cliente,
+ * "/" passa a significar a rota do site (entrada) e, ao montar links, a rota
+ * volta a aparecer como "/" (saída). Fora desses endereços, nada muda.
+ */
+export function clientSiteRewrite(url: URL, direcao: "entrada" | "saida"): URL | undefined {
+  const rota = clientSitePath(url.hostname);
+  if (!rota) return undefined;
+  if (direcao === "entrada" && url.pathname === "/") {
+    const nova = new URL(url);
+    nova.pathname = rota;
+    return nova;
+  }
+  if (direcao === "saida" && url.pathname === rota) {
+    const nova = new URL(url);
+    nova.pathname = "/";
+    return nova;
+  }
+  return undefined;
 }

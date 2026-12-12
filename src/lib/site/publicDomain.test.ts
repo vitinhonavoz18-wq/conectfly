@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { RESERVED_SITE_PATHS, getMenuSyncEndpoint, getPizzeriaPublicUrl } from "./format";
 import {
   API_ORIGIN,
+  clientSiteRewrite,
   MENU_ORIGIN,
   isMenuHost,
   isMenuOrigin,
@@ -78,6 +79,7 @@ describe("redirecionamento do endereço antigo", () => {
       "/robots.txt",
       "/assets/app-123.js",
       "/paulo-ferraro",
+      "/lins-dafne",
       "/debug-host",
       "/checkout",
     ]) {
@@ -101,5 +103,28 @@ describe("redirecionamento do endereço antigo", () => {
       status: 302,
     });
     expect(menuDomainRedirect("https://cardapio.flydelivery.app/joao?mesa=2", ligado)).toBeNull();
+  });
+});
+
+describe("subdomínio de site de cliente", () => {
+  it("abre /lins-dafne na raiz de linsedafne.conectfly.com.br", () => {
+    const entrada = clientSiteRewrite(
+      new URL("https://linsedafne.conectfly.com.br/?utm=ig#colecao"),
+      "entrada",
+    );
+    expect(entrada?.pathname).toBe("/lins-dafne");
+    expect(entrada?.search).toBe("?utm=ig");
+    const saida = clientSiteRewrite(
+      new URL("https://linsedafne.conectfly.com.br/lins-dafne"),
+      "saida",
+    );
+    expect(saida?.pathname).toBe("/");
+  });
+  it("não mexe em outros endereços", () => {
+    expect(clientSiteRewrite(new URL("https://conectfly.com.br/"), "entrada")).toBeUndefined();
+    expect(
+      clientSiteRewrite(new URL("https://cardapio.flydelivery.app/loja"), "entrada"),
+    ).toBeUndefined();
+    expect(menuDomainRedirect("https://linsedafne.conectfly.com.br/", true)).toBeNull();
   });
 });
