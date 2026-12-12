@@ -39,7 +39,7 @@ export function Diferenciais() {
             <p className="ld-receita__text">{chamadaReceita.texto}</p>
           </div>
           <a
-            className="ld-btn ld-btn--gold"
+            className="ld-btn ld-btn--wa"
             href={linkWhatsApp(mensagens.receita)}
             target="_blank"
             rel="noopener noreferrer"

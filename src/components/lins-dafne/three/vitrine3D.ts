@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import type { GlassesSpec } from "../products";
 import { criarOculos, type ModeloOculos, type Qualidade } from "./glassesModel";
-import { criarEstudio, criarRenderizador, criarSombra } from "./studio";
+import { criarEstudio, criarRenderizador, criarSombra, criarSombraReal } from "./studio";
 
 /**
  * VITRINE GIRATÓRIA 3D (primeira tela)
@@ -64,16 +64,30 @@ export function montarVitrine(
     return { pivo, flutua, fase: i * 1.7 };
   });
 
-  const sombra = criarSombra(2.2, 0.5);
+  // Sombra-base suave (sempre) + sombra com o desenho do óculos (só no
+  // computador: no celular economiza bateria).
+  const sombra = criarSombra(2.2, op.qualidade === "alta" ? 0.18 : 0.5);
   sombra.position.set(0, -0.56, RAIO);
   cena.add(sombra);
+  const sombraReal =
+    op.qualidade === "alta"
+      ? criarSombraReal(renderer, cena, 2.6, 2.6, 1.1, {
+          escuridao: 2.2,
+          borrao: 1.8,
+          opacidade: 0.6,
+        })
+      : null;
+  if (sombraReal) {
+    sombraReal.grupo.position.set(0, -0.55, RAIO);
+    cena.add(sombraReal.grupo);
+  }
 
   const montar = (i: number) => {
     const vaga = vagas[i];
     if (vaga.modelo) return;
     const modelo = criarOculos(op.itens[i], op.qualidade);
     const largura = (modelo.userData.larguraFrente as number) || 1.4;
-    modelo.scale.setScalar(1.32 / largura);
+    modelo.scale.setScalar(1.28 / largura);
     vaga.flutua.add(modelo);
     vaga.modelo = modelo;
   };
@@ -131,7 +145,7 @@ export function montarVitrine(
     camera.aspect = width / height;
     // Tela estreita (celular em pé): a câmera recua para o óculos caber.
     const recuo =
-      camera.aspect < 1 ? 3.9 + (1 - camera.aspect) * 3 : camera.aspect < 1.25 ? 3.4 : 3.9;
+      camera.aspect < 1 ? 4.7 + (1 - camera.aspect) * 3.5 : camera.aspect < 1.25 ? 4.6 : 4.5;
     camera.position.set(0, 0.42, RAIO + recuo);
     camera.updateProjectionMatrix();
   };
@@ -239,6 +253,7 @@ export function montarVitrine(
     });
     sombra.scale.setScalar(1 - Math.sin(tempo * 0.9 + vagas[indiceAtual].fase) * 0.06);
 
+    sombraReal?.atualizar();
     renderer.render(cena, camera);
 
     if (!prontoAvisado) {
@@ -282,6 +297,7 @@ export function montarVitrine(
       container.removeEventListener("pointerleave", aoSair);
       vagas.forEach((v) => v.modelo?.userData.descartar());
       (sombra.userData.descartar as () => void)();
+      sombraReal?.descartar();
       descartarEstudio();
       renderer.dispose();
     },

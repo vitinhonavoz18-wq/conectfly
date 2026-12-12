@@ -132,7 +132,7 @@ const OCTA_BS: LensShape = {
 const RETANGULAR: LensShape = { w: 0.56, h: 0.4, superN: 3.4, topFlat: 0.2, bottomTaper: 0.05 };
 
 const PRATA = "#d9d9d6";
-const OURO = "#d6ad62";
+const OURO = "#ecc87e";
 
 /* --------------------------------------------------------------------------
  * Os modelos
@@ -196,7 +196,7 @@ export const produtos: Produto[] = [
           kind: "acetate",
           lens: PANTO,
           bridge: 0.15,
-          frame: "#7a3d0b",
+          frame: "#9a5c1e",
           finish: "crystal",
           metal: PRATA,
           lensTint: "#2a221c",
