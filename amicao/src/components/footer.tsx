@@ -42,7 +42,7 @@ export function Footer() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="WhatsApp da AMICÃO PET SHOP"
-              className="grid h-12 w-12 place-items-center rounded-2xl bg-white/10 text-white ring-1 ring-white/10 transition hover:-translate-y-1 hover:bg-[#1faa59]"
+              className="grid h-12 w-12 place-items-center rounded-2xl bg-[#1e9e50] text-white transition hover:-translate-y-1 hover:bg-[#167f3f]"
             >
               <WhatsappIcon className="h-6 w-6" />
             </a>

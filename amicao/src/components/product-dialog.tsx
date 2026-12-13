@@ -199,7 +199,7 @@ function ProductDialog({ product, onClose }: { product: Product; onClose: () => 
                 href={productWhatsappLink(product.name, variantText)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-[#1faa59] px-5 py-4 font-display text-lg font-bold text-white shadow-lg shadow-green-700/25 transition hover:-translate-y-0.5 hover:bg-[#178f4a] active:scale-[0.98]"
+                className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-[#1e9e50] px-5 py-4 font-display text-lg font-bold text-white shadow-lg shadow-green-700/25 transition hover:-translate-y-0.5 hover:bg-[#167f3f] active:scale-[0.98]"
               >
                 <WhatsappIcon className="h-6 w-6" />
                 Consultar pelo WhatsApp

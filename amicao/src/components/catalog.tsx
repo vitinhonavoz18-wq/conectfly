@@ -145,7 +145,7 @@ export function Catalog() {
               href={whatsappLink(`Olá! Vim pelo site da AMICÃO PET SHOP e procuro: ${query}. Vocês têm?`)}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-5 inline-flex items-center gap-2 rounded-2xl bg-[#1faa59] px-5 py-3 font-extrabold text-white transition hover:bg-[#178f4a] active:scale-95"
+              className="mt-5 inline-flex items-center gap-2 rounded-2xl bg-[#1e9e50] px-5 py-3 font-extrabold text-white transition hover:bg-[#167f3f] active:scale-95"
             >
               <WhatsappIcon className="h-5 w-5" /> Perguntar pelo WhatsApp
             </a>

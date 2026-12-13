@@ -132,9 +132,9 @@ export function Hero() {
               href={whatsappLink()}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 rounded-2xl bg-white px-7 py-4 font-display text-lg font-bold text-blue-900 shadow-lg ring-2 ring-blue-600/15 transition hover:-translate-y-1 hover:ring-blue-600/40 active:scale-95"
+              className="inline-flex items-center justify-center gap-2 rounded-2xl px-7 py-4 font-display text-lg font-bold bg-[#1e9e50] text-white shadow-lg shadow-green-700/25 hover:bg-[#167f3f] transition hover:-translate-y-1 active:scale-95"
             >
-              <WhatsappIcon className="h-5 w-5 text-[#1faa59]" /> Fale com a gente
+              <WhatsappIcon className="h-5 w-5" /> Fale com a gente
             </a>
           </motion.div>
 
@@ -145,7 +145,7 @@ export function Hero() {
             className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm font-bold text-blue-900/70 lg:justify-start"
           >
             <li className="flex items-center gap-1.5"><Heart className="h-4 w-4 text-orange-500" /> Cães e gatos</li>
-            <li className="flex items-center gap-1.5"><WhatsappIcon className="h-4 w-4 text-[#1faa59]" /> Atendimento pelo WhatsApp</li>
+            <li className="flex items-center gap-1.5"><WhatsappIcon className="h-4 w-4 text-[#1e9e50]" /> Atendimento pelo WhatsApp</li>
             <li className="flex items-center gap-1.5"><MapPin className="h-4 w-4 text-blue-600" /> Loja física em Salvador</li>
           </motion.ul>
         </div>

@@ -76,7 +76,7 @@ export function Header() {
             href={whatsappLink()}
             target="_blank"
             rel="noopener noreferrer"
-            className="hidden items-center gap-2 rounded-2xl bg-gradient-to-b from-orange-400 to-orange-600 px-5 py-3 font-display text-base font-bold text-white shadow-lg shadow-orange-600/30 transition hover:-translate-y-0.5 hover:shadow-xl active:scale-95 sm:flex"
+            className="hidden items-center gap-2 rounded-2xl px-5 py-3 font-display text-base font-bold bg-[#1e9e50] text-white shadow-lg shadow-green-700/25 hover:bg-[#167f3f] transition hover:-translate-y-0.5 hover:shadow-xl active:scale-95 sm:flex"
           >
             <WhatsappIcon className="h-5 w-5" /> Fale com a gente
           </a>
@@ -134,7 +134,7 @@ export function Header() {
                 href={whatsappLink()}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-2 flex items-center justify-center gap-2 rounded-2xl bg-[#1faa59] px-5 py-4 font-display text-lg font-bold text-white active:scale-95"
+                className="mt-2 flex items-center justify-center gap-2 rounded-2xl bg-[#1e9e50] px-5 py-4 font-display text-lg font-bold text-white active:scale-95"
               >
                 <WhatsappIcon className="h-6 w-6" /> Fale com a gente
               </a>

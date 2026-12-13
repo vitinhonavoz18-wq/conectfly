@@ -96,9 +96,9 @@ export function LoveSection() {
               href={whatsappLink()}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-9 inline-flex items-center gap-2 rounded-2xl bg-white px-7 py-4 font-display text-lg font-bold text-blue-900 shadow-xl transition hover:-translate-y-1 hover:bg-orange-50 active:scale-95"
+              className="mt-9 inline-flex items-center gap-2 rounded-2xl px-7 py-4 font-display text-lg font-bold bg-[#1e9e50] text-white shadow-lg shadow-green-700/25 hover:bg-[#167f3f] transition hover:-translate-y-1 active:scale-95"
             >
-              <WhatsappIcon className="h-6 w-6 text-[#1faa59]" /> Converse com a nossa equipe
+              <WhatsappIcon className="h-6 w-6" /> Converse com a nossa equipe
             </a>
           </Reveal>
         </div>

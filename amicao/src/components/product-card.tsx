@@ -116,7 +116,7 @@ export function ProductCard({ product }: { product: Product }) {
                 href={product.demo ? categoryWhatsappLink(categoryWhatsappLabel(product.category)) : productWhatsappLink(product.name)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-2xl bg-[#1faa59] px-3 py-3 text-sm font-extrabold text-white shadow-md shadow-green-700/20 transition hover:-translate-y-0.5 hover:bg-[#178f4a] active:scale-95"
+                className="flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-2xl bg-[#1e9e50] px-3 py-3 text-sm font-extrabold text-white shadow-md shadow-green-700/20 transition hover:-translate-y-0.5 hover:bg-[#167f3f] active:scale-95"
               >
                 <WhatsappIcon className="h-5 w-5" />
                 {product.demo ? `Perguntar sobre ${categoryWhatsappLabel(product.category)}` : "Consultar pelo WhatsApp"}

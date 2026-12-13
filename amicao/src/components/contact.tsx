@@ -41,7 +41,7 @@ export function Contact() {
                 </div>
 
                 <div className="flex gap-4">
-                  <dt className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-green-100 text-[#1faa59]">
+                  <dt className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-green-100 text-[#1e9e50]">
                     <WhatsappIcon className="h-6 w-6" />
                     <span className="sr-only">WhatsApp</span>
                   </dt>
@@ -97,7 +97,7 @@ export function Contact() {
                   href={whatsappLink(whatsappMessages.location)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center justify-center gap-2 rounded-2xl bg-[#1faa59] whitespace-nowrap px-4 py-4 font-display text-base font-bold text-white shadow-lg shadow-green-700/20 transition hover:-translate-y-0.5 hover:bg-[#178f4a] active:scale-95"
+                  className="flex items-center justify-center gap-2 rounded-2xl bg-[#1e9e50] whitespace-nowrap px-4 py-4 font-display text-base font-bold text-white shadow-lg shadow-green-700/20 transition hover:-translate-y-0.5 hover:bg-[#167f3f] active:scale-95"
                 >
                   <WhatsappIcon className="h-5 w-5" /> Chamar no WhatsApp
                 </a>
