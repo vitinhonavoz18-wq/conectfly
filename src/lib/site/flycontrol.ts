@@ -106,6 +106,21 @@ export function buildOrderPayload(args: {
 }): FlycontrolOrderPayload {
    const items = args.items.map((l) => {
 
+     // Item montado no passo a passo do nicho (açaí, hambúrguer, marmita...):
+     // vai a receita, e o servidor do site refaz a conta e troca pela
+     // fotografia oficial (`montagem_nicho`) antes de mandar ao painel.
+     if (l.nicho) {
+       return {
+         type: "other",
+         name: l.name,
+         quantity: Number(l.quantity) || 0,
+         unit_price: Number(l.unitPrice) || 0,
+         total_price: (Number(l.unitPrice) || 0) * (Number(l.quantity) || 0),
+         notes: (l.description || "").trim(),
+         nicho: l.nicho,
+       };
+     }
+
      const isBeverage = l.itemId.startsWith('bev-');
      const isCombo = l.itemId.startsWith('combo-');
      const isPizza = !isBeverage && !isCombo && ((l.flavors && l.flavors.length > 0) || l.name.toLowerCase().includes("pizza"));

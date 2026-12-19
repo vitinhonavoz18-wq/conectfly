@@ -106,7 +106,8 @@ export function aplicarPrecosDoServidor(
   const novos = new Map(diferencas.map((d) => [d.indice, d.preco_atual_centavos]));
   return itens.map((linha, i) => {
     const centavos = novos.get(i);
-    if (centavos === undefined || !linha.montagem) return linha;
+    // Pizza do configurador ou item montado no passo a passo do nicho.
+    if (centavos === undefined || (!linha.montagem && !linha.nicho)) return linha;
     if (reaisParaCentavos(linha.unitPrice) === centavos) return linha;
     return { ...linha, unitPrice: centavosParaReais(centavos) };
   });

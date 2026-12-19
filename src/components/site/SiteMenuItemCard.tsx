@@ -3,6 +3,7 @@ import { Plus, ImageIcon, Check } from "lucide-react";
 import type { MenuItemRow, MenuCategoryRow, Size, RestaurantRow } from "@/lib/site/types";
 import { formatBRL } from "@/lib/site/format";
 import { useCart } from "./CartContext";
+import { useMontadorDoNicho } from "./nicho/FormaDePedidoDoSite";
 import {
   adicionaisDaCategoria,
   type VinculosDeAdicional,
@@ -19,6 +20,9 @@ import {
 
 export function SiteMenuItemCard({ item, restaurant, adicionaisCategory, vinculosDeAdicional, indisponivel = false }: { item: MenuItemRow, restaurant?: RestaurantRow, adicionaisCategory?: MenuCategoryRow & { items: MenuItemRow[] }, vinculosDeAdicional?: VinculosDeAdicional, indisponivel?: boolean }) {
   const { addLine } = useCart();
+  // Loja com forma de pedido por nicho (açaí, hambúrguer, marmita...): o
+  // botão abre o passo a passo em vez de adicionar direto. Sem forma, nada muda.
+  const montador = useMontadorDoNicho(item);
   // Layout escolhido pelo lojista. Sem escolha (`configurado` falso), o card
   // fica exatamente como sempre foi — só com o nome inteiro.
   const { configurado, layout } = useLayoutDoCard();
@@ -67,6 +71,10 @@ export function SiteMenuItemCard({ item, restaurant, adicionaisCategory, vinculo
 
   const handleAdd = () => {
     if (indisponivel) return;
+    if (montador.temFluxo) {
+      montador.abrir();
+      return;
+    }
     setIsAdding(true);
     addLine({
       // Os adicionais entram na identidade da linha porque o carrinho junta
@@ -197,7 +205,7 @@ export function SiteMenuItemCard({ item, restaurant, adicionaisCategory, vinculo
              {item.description}
            </p>
          )}
-          {sizes.length > 0 && (
+          {sizes.length > 0 && !montador.temFluxo && (
             <div className="flex flex-wrap gap-1 sm:gap-2 mt-auto">
               {sizes.map((s) => (
                 <button
@@ -214,7 +222,7 @@ export function SiteMenuItemCard({ item, restaurant, adicionaisCategory, vinculo
               ))}
             </div>
           )}
-          {extras.length > 0 && !showConsult && (
+          {extras.length > 0 && !showConsult && !montador.temFluxo && (
             <div className={sizes.length === 0 ? 'mt-auto' : ''}>
               <button
                 type="button"
@@ -269,15 +277,21 @@ export function SiteMenuItemCard({ item, restaurant, adicionaisCategory, vinculo
           )}
           <button
             onClick={handleAdd}
-            disabled={showConsult || isAdding || indisponivel}
+            disabled={(showConsult && !montador.temFluxo) || isAdding || indisponivel}
             // Transição só do que de fato muda no botão: a cor (fica verde ao
             // adicionar) e o afundar do toque. `transition-all` mandaria o
             // navegador ficar de olho em toda propriedade animável de cada um
             // dos 200 botões da lista.
-            aria-label={indisponivel ? `${item.name} indisponível` : `Adicionar ${item.name} ao pedido`}
+            aria-label={
+              indisponivel
+                ? `${item.name} indisponível`
+                : montador.temFluxo
+                  ? `Montar ${item.name}`
+                  : `Adicionar ${item.name} ao pedido`
+            }
             className={`mt-1.5 sm:mt-2 site-btn-primary ${cl ? cl.botao : "py-2 sm:py-3.5"} min-h-[40px] min-w-0 px-2 rounded-xl sm:rounded-2xl flex items-center justify-center gap-2 sm:gap-3 disabled:opacity-70 disabled:scale-100 shadow-xl active:scale-95 transition-[background-color,transform] duration-200 group/btn ${sizes.length === 0 ? 'mt-auto' : ''} ${isAdding ? 'bg-green-600 border-green-500 shadow-green-900/20' : ''}`}
           >
-            {isAdding ? (
+            {isAdding || montador.adicionado ? (
               <>
                 <div className="h-3.5 w-3.5 sm:h-4 sm:w-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
                 <span className="text-[8px] sm:text-[10px] uppercase tracking-[0.2em] font-black text-white">Adicionado!</span>
@@ -293,20 +307,23 @@ export function SiteMenuItemCard({ item, restaurant, adicionaisCategory, vinculo
                       "Indisponível"
                     ) : (
                       <>
-                        <span className="hidden xs:inline">Adicionar ao pedido</span>
-                        <span className="xs:hidden">Adicionar</span>
+                        <span className="hidden xs:inline">
+                          {montador.temFluxo ? "Montar e adicionar" : "Adicionar ao pedido"}
+                        </span>
+                        <span className="xs:hidden">{montador.temFluxo ? "Montar" : "Adicionar"}</span>
                       </>
                     )}
                   </span>
                 ) : (
                   <span className={`hidden sm:inline min-w-0 truncate ${cl.textoDoBotao} uppercase tracking-wider font-black`}>
-                    {indisponivel ? "Indisponível" : "Adicionar"}
+                    {indisponivel ? "Indisponível" : montador.temFluxo ? "Montar" : "Adicionar"}
                   </span>
                 )}
               </>
             )}
           </button>
        </div>
+       {montador.janela}
      </div>
   );
 }
