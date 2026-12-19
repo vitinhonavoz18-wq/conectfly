@@ -2,6 +2,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { safeInvoke } from "./api-utils";
 import { montarVinculos } from "./adicionaisDaCategoria";
 import { looksLikeStoreAddress } from "./storeAddress";
+import { lerLayoutDoCard } from "./layoutDoCard";
 import type {
   ComboGroupRow,
   ComboRow,
@@ -172,6 +173,30 @@ async function resolvePreviousStoreAddress(address: string): Promise<string | nu
        .from("menu_addon_categories")
        .select("addon_item_id, category_id"),
    ]);
+
+   // Produtos pausados (chave desligada no painel). Só são buscados quando o
+   // lojista ligou "mostrar selo de indisponível" no editor de layout — senão
+   // o cardápio não paga duas consultas a mais por nada. Falha aqui não
+   // derruba nada: o cardápio só deixa de mostrar o selo.
+   const querPausados = lerLayoutDoCard(restaurant.site_settings?.card_layout)?.mostrar_indisponivel === true;
+   const [itensPausadosRes, bebidasPausadasRes] = querPausados
+     ? await Promise.all([
+         supabase
+           .from("menu_items")
+           .select("*")
+           .eq("restaurant_id", restaurant.id)
+           .eq("is_active", false)
+           .order("sort_order"),
+         supabase
+           .from("pizzeria_beverages")
+           .select("*")
+           .eq("pizzeria_id", restaurant.id)
+           .eq("is_active", false)
+           .order("sort_order"),
+       ])
+     : [null, null];
+   const itensPausados = (itensPausadosRes?.error ? [] : (itensPausadosRes?.data ?? [])) as unknown as MenuItemRow[];
+   const bebidasPausadas = (bebidasPausadasRes?.error ? [] : (bebidasPausadasRes?.data ?? [])) as unknown as BeverageRow[];
    if (catsRes.error) {
      console.error("[fetchSiteByRestaurant] Erro ao carregar categorias:", catsRes.error);
      throw catsRes.error;
@@ -234,6 +259,8 @@ async function resolvePreviousStoreAddress(address: string): Promise<string | nu
       return {
         ...c,
         items: items.filter((i) => i.category_id === c.id),
+        // Pizza fica de fora: sabor pausado não entra no montador de pizza.
+        pausados: c.is_pizza ? [] : itensPausados.filter((i) => i.category_id === c.id),
         pizza_sizes: c.is_pizza ? sizes : null
       };
     }),
@@ -243,6 +270,7 @@ async function resolvePreviousStoreAddress(address: string): Promise<string | nu
     })),
     deliveryZones: zones,
     beverages,
+    beveragesPausadas: bebidasPausadas,
     beverageCatalogs,
     pizzaSizes: pizzaSizesFromTable,
     // Falha ao ler os vínculos não pode derrubar o cardápio. Sem eles, todo
