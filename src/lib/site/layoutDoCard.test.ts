@@ -60,6 +60,12 @@ describe("layout dos cards — classes", () => {
     expect(classesDoCard(l).estreito).toBe(true);
   });
 
+  it("com 2+ por linha no celular o nome sai em letras normais (maiúsculas partiam palavras)", () => {
+    expect(classesDoCard({ ...LAYOUT_PADRAO, colunas_celular: 2 }).caixa).toContain("normal-case");
+    expect(classesDoCard({ ...LAYOUT_PADRAO, colunas_celular: 4 }).caixa).toContain("sm:uppercase");
+    expect(classesDoCard(LAYOUT_PADRAO).caixa).toBe("uppercase [hyphens:manual]");
+  });
+
   it("nome quebra só entre palavras (o corte 'CALAB-RESA' acabou)", () => {
     expect(QUEBRA_DO_NOME).toContain("[overflow-wrap:break-word]");
     expect(QUEBRA_DO_NOME).not.toContain("anywhere");

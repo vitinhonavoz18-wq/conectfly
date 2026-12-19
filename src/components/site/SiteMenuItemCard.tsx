@@ -12,6 +12,7 @@ import {
   CLAMP,
   PROPORCAO_DA_FOTO,
   QUEBRA_DO_NOME,
+  CAIXA_DO_NOME,
   classesDoCard,
   linhasDoNome,
 } from "@/lib/site/layoutDoCard";
@@ -119,7 +120,7 @@ export function SiteMenuItemCard({ item, restaurant, adicionaisCategory, vinculo
        className={`${cl?.estreito ? "rounded-xl" : "rounded-2xl"} sm:rounded-[2rem] border border-[hsl(var(--site-border))] bg-[hsl(var(--site-card))] flex flex-col gap-0 min-w-0 hover:border-[hsl(var(--site-primary)/0.6)] transition-colors duration-200 overflow-hidden shadow-xl group relative h-full ${indisponivel ? "opacity-60 grayscale" : ""}`}
      >
        {indisponivel && (
-         <span className="absolute left-2 top-2 z-20 rounded-full bg-black/80 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-white">
+         <span className="absolute inset-x-1 top-1 sm:inset-x-auto sm:left-2 sm:top-2 z-20 truncate rounded-full bg-black/80 px-1 sm:px-2 text-center py-0.5 text-[9px] sm:text-[10px] font-black normal-case sm:uppercase sm:tracking-wider text-white">
            Indisponível
          </span>
        )}
@@ -166,7 +167,7 @@ export function SiteMenuItemCard({ item, restaurant, adicionaisCategory, vinculo
                 ref={nameRef}
                 lang="pt-BR"
                 title={itemName ?? undefined}
-                className={`font-black ${cl ? cl.nome : "text-base sm:text-xl"} tracking-tight uppercase group-hover:text-[hsl(var(--site-primary))] transition-colors leading-tight ${QUEBRA_DO_NOME} ${
+                className={`font-black ${cl ? cl.nome : "text-base sm:text-xl"} tracking-tight ${cl ? cl.caixa : CAIXA_DO_NOME} group-hover:text-[hsl(var(--site-primary))] transition-colors leading-tight ${QUEBRA_DO_NOME} ${
                   nameExpanded || limiteDoNome === null ? "" : CLAMP[limiteDoNome]
                 }`}
               >
@@ -274,7 +275,7 @@ export function SiteMenuItemCard({ item, restaurant, adicionaisCategory, vinculo
             // navegador ficar de olho em toda propriedade animável de cada um
             // dos 200 botões da lista.
             aria-label={indisponivel ? `${item.name} indisponível` : `Adicionar ${item.name} ao pedido`}
-            className={`mt-1.5 sm:mt-2 site-btn-primary ${cl ? cl.botao : "py-2 sm:py-3.5"} min-h-[40px] rounded-xl sm:rounded-2xl flex items-center justify-center gap-2 sm:gap-3 disabled:opacity-70 disabled:scale-100 shadow-xl active:scale-95 transition-[background-color,transform] duration-200 group/btn ${sizes.length === 0 ? 'mt-auto' : ''} ${isAdding ? 'bg-green-600 border-green-500 shadow-green-900/20' : ''}`}
+            className={`mt-1.5 sm:mt-2 site-btn-primary ${cl ? cl.botao : "py-2 sm:py-3.5"} min-h-[40px] min-w-0 px-2 rounded-xl sm:rounded-2xl flex items-center justify-center gap-2 sm:gap-3 disabled:opacity-70 disabled:scale-100 shadow-xl active:scale-95 transition-[background-color,transform] duration-200 group/btn ${sizes.length === 0 ? 'mt-auto' : ''} ${isAdding ? 'bg-green-600 border-green-500 shadow-green-900/20' : ''}`}
           >
             {isAdding ? (
               <>
@@ -283,9 +284,11 @@ export function SiteMenuItemCard({ item, restaurant, adicionaisCategory, vinculo
               </>
             ) : (
               <>
-                <Plus className="h-3 sm:h-4 w-3 sm:w-4 text-[hsl(var(--site-primary-fg))] group-hover/btn:rotate-90 transition-transform" />
+                {!indisponivel && (
+                  <Plus className="h-3 sm:h-4 w-3 sm:w-4 shrink-0 text-[hsl(var(--site-primary-fg))] group-hover/btn:rotate-90 transition-transform" />
+                )}
                 {!cl?.estreito ? (
-                  <span className={`${cl ? cl.textoDoBotao : "text-[8px] sm:text-[10px]"} uppercase tracking-[0.2em] font-black`}>
+                  <span className={`${cl ? cl.textoDoBotao : "text-[8px] sm:text-[10px]"} min-w-0 truncate uppercase ${indisponivel || cl ? "tracking-wider" : "tracking-[0.2em]"} font-black`}>
                     {indisponivel ? (
                       "Indisponível"
                     ) : (
@@ -296,7 +299,7 @@ export function SiteMenuItemCard({ item, restaurant, adicionaisCategory, vinculo
                     )}
                   </span>
                 ) : (
-                  <span className={`hidden sm:inline ${cl.textoDoBotao} uppercase tracking-[0.2em] font-black`}>
+                  <span className={`hidden sm:inline min-w-0 truncate ${cl.textoDoBotao} uppercase tracking-wider font-black`}>
                     {indisponivel ? "Indisponível" : "Adicionar"}
                   </span>
                 )}

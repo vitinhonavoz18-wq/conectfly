@@ -7,6 +7,7 @@ import {
   CLAMP,
   PROPORCAO_DA_FOTO,
   QUEBRA_DO_NOME,
+  CAIXA_DO_NOME,
   classesDaGrade,
   classesDoCard,
   linhasDoNome,
@@ -84,14 +85,16 @@ export function SiteBeverageSection({ beverages, catalogs, restaurant, pausadas 
                 } ${parada ? "opacity-60 grayscale" : ""}`}
               >
                 {parada && (
-                  <span className="absolute left-2 top-2 z-20 rounded-full bg-black/80 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-white">
+                  <span className="absolute inset-x-1 top-1 sm:inset-x-auto sm:left-2 sm:top-2 z-20 truncate rounded-full bg-black/80 px-1 sm:px-2 text-center py-0.5 text-[9px] sm:text-[10px] font-black normal-case sm:uppercase sm:tracking-wider text-white">
                     Indisponível
                   </span>
                 )}
-                {bev.image_url && (
-                  <div
-                    className={`relative w-full shrink-0 overflow-hidden bg-[hsl(var(--site-muted))] ${PROPORCAO_DA_FOTO[layout.formato_foto]}`}
-                  >
+                {/* Sempre com o espaço da foto: na grade os cards ficam alinhados,
+                    e o selo de indisponível não cai em cima do nome. */}
+                <div
+                  className={`relative w-full shrink-0 overflow-hidden bg-[hsl(var(--site-muted))] ${PROPORCAO_DA_FOTO[layout.formato_foto]}`}
+                >
+                  {bev.image_url ? (
                     <img
                       src={bev.image_url}
                       alt={bev.name}
@@ -101,13 +104,17 @@ export function SiteBeverageSection({ beverages, catalogs, restaurant, pausadas 
                       height={400}
                       className="absolute inset-0 h-full w-full object-cover"
                     />
-                  </div>
-                )}
+                  ) : (
+                    <span aria-hidden className="absolute inset-0 flex items-center justify-center text-3xl opacity-40">
+                      🥤
+                    </span>
+                  )}
+                </div>
                 <div className={`flex min-w-0 flex-1 flex-col ${cl.corpo}`}>
                   <h3
                     lang="pt-BR"
                     title={bev.name}
-                    className={`font-black uppercase leading-tight tracking-tight text-[hsl(var(--site-fg))] ${cl.nome} ${QUEBRA_DO_NOME} ${limite ? CLAMP[limite] : ""}`}
+                    className={`font-black ${cl.caixa} leading-tight tracking-tight text-[hsl(var(--site-fg))] ${cl.nome} ${QUEBRA_DO_NOME} ${limite ? CLAMP[limite] : ""}`}
                   >
                     {bev.name}
                   </h3>
@@ -127,7 +134,7 @@ export function SiteBeverageSection({ beverages, catalogs, restaurant, pausadas 
                   </span>
                   <div className="mt-auto flex items-center justify-between gap-1 pt-1">
                     {parada ? (
-                      <span className={`${cl.textoDoBotao} font-black uppercase text-[hsl(var(--site-muted-fg))]`}>
+                      <span className={`min-w-0 truncate ${cl.textoDoBotao} font-black uppercase text-[hsl(var(--site-muted-fg))]`}>
                         Indisponível
                       </span>
                     ) : qty === 0 ? (
@@ -222,7 +229,7 @@ export function SiteBeverageSection({ beverages, catalogs, restaurant, pausadas 
             <div className="min-w-0 relative z-10">
                 {/* Duas linhas em vez de reticências: "CERVEJA ITAIPAV…" não diz se é
                     lata ou long neck, e o cliente não compra o que não consegue ler. */}
-                <h3 lang="pt-BR" title={bev.name} className={`font-black text-sm sm:text-base md:text-lg tracking-tight uppercase leading-tight line-clamp-2 ${QUEBRA_DO_NOME} text-[hsl(var(--site-primary))]`}>
+                <h3 lang="pt-BR" title={bev.name} className={`font-black text-sm sm:text-base md:text-lg tracking-tight ${CAIXA_DO_NOME} leading-tight line-clamp-2 ${QUEBRA_DO_NOME} text-[hsl(var(--site-primary))]`}>
                   {bev.name}
                 </h3>
                 <p className="text-[9px] sm:text-xs text-[hsl(var(--site-muted-fg))] font-bold mt-0.5 sm:mt-1 uppercase tracking-widest opacity-80 truncate">

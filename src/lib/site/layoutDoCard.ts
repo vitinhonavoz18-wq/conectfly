@@ -138,6 +138,12 @@ export type ClassesDoCard = {
   descricao: string;
   botao: string;
   textoDoBotao: string;
+  /**
+   * Caixa do nome. Com 2 ou mais produtos por linha no celular o nome sai em
+   * letras normais: em maiúsculas, palavras longas não cabem no card
+   * ("REFRIGERAN-TE", "PASSARINH-O"). A partir de 640px volta às maiúsculas.
+   */
+  caixa: string;
   /** Card estreito (3-4 por linha no celular): só o essencial. */
   estreito: boolean;
 };
@@ -148,7 +154,7 @@ export type ClassesDoCard = {
  */
 export function classesDoCard(l: LayoutDoCard): ClassesDoCard {
   const estreito = l.colunas_celular >= 3;
-  const base: Record<Densidade, Omit<ClassesDoCard, "estreito">> = {
+  const base: Record<Densidade, Omit<ClassesDoCard, "estreito" | "caixa">> = {
     compacto: {
       corpo: "p-2.5 sm:p-3.5 gap-1.5 sm:gap-2",
       nome: "text-sm sm:text-base",
@@ -175,7 +181,11 @@ export function classesDoCard(l: LayoutDoCard): ClassesDoCard {
     },
   };
   const c = base[l.densidade];
-  if (!estreito) return { ...c, estreito };
+  // Com 2 por linha no celular, maiúsculas ainda partem palavras longas
+  // ("REFRIGERAN-TE"): no celular o nome vai em letras normais.
+  const caixa =
+    l.colunas_celular >= 2 ? "normal-case sm:uppercase [hyphens:manual]" : CAIXA_DO_NOME;
+  if (!estreito) return { ...c, caixa, estreito };
   return {
     corpo: "p-1.5 sm:p-3.5 gap-1 sm:gap-2",
     nome: "text-[11px] sm:text-base",
@@ -183,6 +193,7 @@ export function classesDoCard(l: LayoutDoCard): ClassesDoCard {
     descricao: "text-[10px] sm:text-xs",
     botao: "py-2 sm:py-2.5",
     textoDoBotao: "text-[9px] sm:text-[11px]",
+    caixa,
     estreito,
   };
 }
@@ -210,4 +221,7 @@ export const CLAMP: Record<1 | 2 | 3, string> = {
  * para não vazar do card). Antes valia `overflow-wrap: anywhere`, que deixava
  * o navegador partir em qualquer letra — "CALAB-RESA".
  */
-export const QUEBRA_DO_NOME = "[overflow-wrap:break-word] [word-break:normal] [hyphens:manual]";
+export const QUEBRA_DO_NOME = "[overflow-wrap:break-word] [word-break:normal]";
+
+/** Caixa e hifenização do nome no card comum (sem configuração, ou largo). */
+export const CAIXA_DO_NOME = "uppercase [hyphens:manual]";
