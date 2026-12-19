@@ -7,9 +7,23 @@ import {
   adicionaisDaCategoria,
   type VinculosDeAdicional,
 } from "@/lib/site/adicionaisDaCategoria";
+import { useLayoutDoCard } from "@/lib/site/useLayoutDoCard";
+import {
+  CLAMP,
+  PROPORCAO_DA_FOTO,
+  QUEBRA_DO_NOME,
+  classesDoCard,
+  linhasDoNome,
+} from "@/lib/site/layoutDoCard";
 
-export function SiteMenuItemCard({ item, restaurant, adicionaisCategory, vinculosDeAdicional }: { item: MenuItemRow, restaurant?: RestaurantRow, adicionaisCategory?: MenuCategoryRow & { items: MenuItemRow[] }, vinculosDeAdicional?: VinculosDeAdicional }) {
+export function SiteMenuItemCard({ item, restaurant, adicionaisCategory, vinculosDeAdicional, indisponivel = false }: { item: MenuItemRow, restaurant?: RestaurantRow, adicionaisCategory?: MenuCategoryRow & { items: MenuItemRow[] }, vinculosDeAdicional?: VinculosDeAdicional, indisponivel?: boolean }) {
   const { addLine } = useCart();
+  // Layout escolhido pelo lojista. Sem escolha (`configurado` falso), o card
+  // fica exatamente como sempre foi — só com o nome inteiro.
+  const { configurado, layout } = useLayoutDoCard();
+  const cl = configurado ? classesDoCard(layout) : null;
+  const limiteDoNome = configurado ? linhasDoNome(layout) : 2;
+  const mostrarDescricao = !configurado || layout.mostrar_descricao;
   const sizes: Size[] = item.sizes && item.sizes.length > 0 ? item.sizes : [];
   const [selected, setSelected] = useState<Size | null>(sizes[0] ?? null);
 
@@ -51,6 +65,7 @@ export function SiteMenuItemCard({ item, restaurant, adicionaisCategory, vinculo
   const [isAdding, setIsAdding] = useState(false);
 
   const handleAdd = () => {
+    if (indisponivel) return;
     setIsAdding(true);
     addLine({
       // Os adicionais entram na identidade da linha porque o carrinho junta
@@ -87,7 +102,7 @@ export function SiteMenuItemCard({ item, restaurant, adicionaisCategory, vinculo
   const [nameOverflows, setNameOverflows] = useState(false);
 
   useEffect(() => {
-    if (nameExpanded) return;
+    if (nameExpanded || limiteDoNome === null) return;
     const medir = () => {
       const el = nameRef.current;
       if (!el) return;
@@ -96,17 +111,25 @@ export function SiteMenuItemCard({ item, restaurant, adicionaisCategory, vinculo
     medir();
     window.addEventListener("resize", medir);
     return () => window.removeEventListener("resize", medir);
-  }, [itemName, nameExpanded]);
+  }, [itemName, nameExpanded, limiteDoNome]);
 
   return (
-     <div className="rounded-2xl sm:rounded-[2rem] border border-[hsl(var(--site-border))] bg-[hsl(var(--site-card))] flex flex-col gap-0 hover:border-[hsl(var(--site-primary)/0.6)] transition-colors duration-200 overflow-hidden shadow-xl group relative h-full">
+     <div
+       aria-disabled={indisponivel || undefined}
+       className={`${cl?.estreito ? "rounded-xl" : "rounded-2xl"} sm:rounded-[2rem] border border-[hsl(var(--site-border))] bg-[hsl(var(--site-card))] flex flex-col gap-0 min-w-0 hover:border-[hsl(var(--site-primary)/0.6)] transition-colors duration-200 overflow-hidden shadow-xl group relative h-full ${indisponivel ? "opacity-60 grayscale" : ""}`}
+     >
+       {indisponivel && (
+         <span className="absolute left-2 top-2 z-20 rounded-full bg-black/80 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-white">
+           Indisponível
+         </span>
+       )}
        {/* Brilho de hover: só existe em tela com mouse. No celular ninguém
            passa o mouse, e a camada ficaria sendo pintada à toa em cada card. */}
        <div className="hidden [@media(hover:hover)]:block absolute inset-0 bg-gradient-to-br from-[hsl(var(--site-primary)/0.08)] to-transparent opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
        {(restaurant?.show_item_images ?? true) && item.image_url && (
          <div
            data-foto
-           className="relative aspect-[16/9] sm:aspect-[16/10] overflow-hidden bg-[hsl(var(--site-muted))] shrink-0"
+           className={`relative ${configurado ? PROPORCAO_DA_FOTO[layout.formato_foto] : "aspect-[16/9] sm:aspect-[16/10]"} overflow-hidden bg-[hsl(var(--site-muted))] shrink-0`}
          >
            <img
              src={item.image_url}
@@ -128,44 +151,48 @@ export function SiteMenuItemCard({ item, restaurant, adicionaisCategory, vinculo
            <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent pointer-events-none" />
          </div>
        )}
-       <div className="p-3.5 sm:p-6 flex flex-col gap-2.5 sm:gap-4 flex-1 relative z-10">
-         <div className="flex items-start justify-between gap-2 sm:gap-3">
-            <div className="flex flex-col min-w-0">
+       <div className={`${cl ? cl.corpo : "p-3.5 sm:p-6 gap-2.5 sm:gap-4"} flex flex-col flex-1 min-w-0 relative z-10`}>
+         {/* Nome em cima, ocupando a largura toda; preço logo abaixo. Antes o
+             preço ficava ao lado, travado, e espremia o nome numa coluna
+             estreita — com a quebra "em qualquer letra" ligada, o navegador
+             partia a palavra ao meio ("CALAB / RESA"). */}
+         <div className="flex flex-col min-w-0">
               {itemCode && (
                 <span className="text-[8px] sm:text-[10px] font-bold text-[hsl(var(--site-primary))] tracking-widest uppercase mb-0.5 sm:mb-1">
                   [{itemCode}]
                 </span>
               )}
-              {/* Duas linhas em vez de reticências: "PASTEL DE CARNE DE S…" não
-                  diz qual é o recheio, e o cliente não compra o que não
-                  consegue ler. Se nem duas linhas bastarem, o botão "ver
-                  mais" abaixo mostra o nome inteiro. */}
               <h3
                 ref={nameRef}
-                className={`font-black text-base sm:text-xl tracking-tighter uppercase group-hover:text-[hsl(var(--site-primary))] transition-colors leading-tight [overflow-wrap:anywhere] ${
-                  nameExpanded ? "" : "line-clamp-2"
+                lang="pt-BR"
+                title={itemName ?? undefined}
+                className={`font-black ${cl ? cl.nome : "text-base sm:text-xl"} tracking-tight uppercase group-hover:text-[hsl(var(--site-primary))] transition-colors leading-tight ${QUEBRA_DO_NOME} ${
+                  nameExpanded || limiteDoNome === null ? "" : CLAMP[limiteDoNome]
                 }`}
               >
                 {itemName}
               </h3>
-              {nameOverflows && (
+              {nameOverflows && !cl?.estreito && (
                 <button
                   type="button"
                   onClick={() => setNameExpanded((v) => !v)}
-                  className="self-start text-[10px] sm:text-xs font-black text-[hsl(var(--site-primary))] mt-0.5"
+                  className="self-start text-[10px] sm:text-xs font-black text-[hsl(var(--site-primary))] mt-0.5 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-[hsl(var(--site-primary))]"
                 >
                   {nameExpanded ? "ver menos" : "ver mais"}
                 </button>
               )}
-            </div>
-            <div className="flex flex-col items-end shrink-0">
-              <span className="text-[hsl(var(--site-primary))] font-black text-base sm:text-xl tracking-tighter">
+              <span
+                className={`mt-1 ${
+                  !configurado || layout.destacar_preco
+                    ? `text-[hsl(var(--site-primary))] font-black tracking-tighter ${cl ? cl.preco : "text-base sm:text-xl"}`
+                    : `text-[hsl(var(--site-fg))] font-bold ${cl ? cl.descricao : "text-sm"}`
+                } whitespace-nowrap`}
+              >
                 {showConsult ? "CONSULTAR" : formatBRL(price)}
               </span>
-            </div>
          </div>
-         {item.description && (
-           <p className="text-[10px] sm:text-xs text-[hsl(var(--site-muted-fg))] leading-relaxed italic line-clamp-2 min-h-[2rem] sm:min-h-[2.5rem]">
+         {item.description && mostrarDescricao && !cl?.estreito && (
+           <p className={`${cl ? cl.descricao : "text-[10px] sm:text-xs"} text-[hsl(var(--site-muted-fg))] leading-relaxed italic line-clamp-2 ${cl ? "" : "min-h-[2rem] sm:min-h-[2.5rem]"}`}>
              {item.description}
            </p>
          )}
@@ -241,12 +268,13 @@ export function SiteMenuItemCard({ item, restaurant, adicionaisCategory, vinculo
           )}
           <button
             onClick={handleAdd}
-            disabled={showConsult || isAdding}
+            disabled={showConsult || isAdding || indisponivel}
             // Transição só do que de fato muda no botão: a cor (fica verde ao
             // adicionar) e o afundar do toque. `transition-all` mandaria o
             // navegador ficar de olho em toda propriedade animável de cada um
             // dos 200 botões da lista.
-            className={`mt-1.5 sm:mt-2 site-btn-primary py-2 sm:py-3.5 rounded-xl sm:rounded-2xl flex items-center justify-center gap-2 sm:gap-3 disabled:opacity-70 disabled:scale-100 shadow-xl active:scale-95 transition-[background-color,transform] duration-200 group/btn ${sizes.length === 0 ? 'mt-auto' : ''} ${isAdding ? 'bg-green-600 border-green-500 shadow-green-900/20' : ''}`}
+            aria-label={indisponivel ? `${item.name} indisponível` : `Adicionar ${item.name} ao pedido`}
+            className={`mt-1.5 sm:mt-2 site-btn-primary ${cl ? cl.botao : "py-2 sm:py-3.5"} min-h-[40px] rounded-xl sm:rounded-2xl flex items-center justify-center gap-2 sm:gap-3 disabled:opacity-70 disabled:scale-100 shadow-xl active:scale-95 transition-[background-color,transform] duration-200 group/btn ${sizes.length === 0 ? 'mt-auto' : ''} ${isAdding ? 'bg-green-600 border-green-500 shadow-green-900/20' : ''}`}
           >
             {isAdding ? (
               <>
@@ -256,10 +284,22 @@ export function SiteMenuItemCard({ item, restaurant, adicionaisCategory, vinculo
             ) : (
               <>
                 <Plus className="h-3 sm:h-4 w-3 sm:w-4 text-[hsl(var(--site-primary-fg))] group-hover/btn:rotate-90 transition-transform" />
-                <span className="text-[8px] sm:text-[10px] uppercase tracking-[0.2em] font-black">
-                  <span className="hidden xs:inline">Adicionar ao pedido</span>
-                  <span className="xs:hidden">Adicionar</span>
-                </span>
+                {!cl?.estreito ? (
+                  <span className={`${cl ? cl.textoDoBotao : "text-[8px] sm:text-[10px]"} uppercase tracking-[0.2em] font-black`}>
+                    {indisponivel ? (
+                      "Indisponível"
+                    ) : (
+                      <>
+                        <span className="hidden xs:inline">Adicionar ao pedido</span>
+                        <span className="xs:hidden">Adicionar</span>
+                      </>
+                    )}
+                  </span>
+                ) : (
+                  <span className={`hidden sm:inline ${cl.textoDoBotao} uppercase tracking-[0.2em] font-black`}>
+                    {indisponivel ? "Indisponível" : "Adicionar"}
+                  </span>
+                )}
               </>
             )}
           </button>

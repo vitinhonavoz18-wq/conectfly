@@ -167,6 +167,11 @@ export interface RestaurantRow {
      * falta dele, no padrão — que é exatamente o cardápio de antes.
      */
     menu_layout?: string;
+    /**
+     * Layout dos cards de produto (colunas, tamanho, foto, nome...). Ver
+     * `lib/site/layoutDoCard.ts`. Ausente = o cardápio de sempre.
+     */
+    card_layout?: unknown;
     hero_button_text?: string;
     show_hero_button?: boolean;
     entry_mode?: "navigation" | "direct" | "cards";
@@ -221,10 +226,13 @@ export interface BeverageRow {
 
 export interface SiteData {
   restaurant: RestaurantRow;
-  categories: (MenuCategoryRow & { items: MenuItemRow[] })[];
+  /** `pausados`: produtos com a chave desligada, só para o selo "Indisponível". Nunca vão ao carrinho. */
+  categories: (MenuCategoryRow & { items: MenuItemRow[]; pausados?: MenuItemRow[] })[];
   comboGroups: (ComboGroupRow & { combos: ComboRow[] })[];
   deliveryZones?: DeliveryZoneRow[];
    beverages?: BeverageRow[];
+   /** Bebidas pausadas, só para o selo "Indisponível" (ver `pausados`). */
+   beveragesPausadas?: BeverageRow[];
    beverageCatalogs?: BeverageCatalogRow[];
    pizzaSizes?: PizzaSize[];
    /**
