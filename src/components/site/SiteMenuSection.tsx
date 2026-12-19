@@ -12,10 +12,12 @@ import {
   type ModoDeNavegacao,
 } from "@/lib/site/menuBehavior";
 import type { VinculosDeAdicional } from "@/lib/site/adicionaisDaCategoria";
+import { useLayoutDoCard } from "@/lib/site/useLayoutDoCard";
+import { classesDaGrade } from "@/lib/site/layoutDoCard";
 
 
 interface Props {
-  categories: (MenuCategoryRow & { items: MenuItemRow[] })[];
+  categories: (MenuCategoryRow & { items: MenuItemRow[]; pausados?: MenuItemRow[] })[];
   restaurant: RestaurantRow;
   /**
    * O modo já resolvido por quem chama (`resolverModoDeNavegacao`). Chega
@@ -56,6 +58,39 @@ export function SiteMenuSection({ categories, restaurant, entryMode = MODO_PADRA
   const tituloDoCardapio = useMemo(() => dividirTitulo(textos.menu_title), [textos.menu_title]);
 
   const [active, setActive] = useState<string | null>(null);
+
+  // Layout dos cards escolhido pelo lojista no painel. Sem escolha, cada grade
+  // continua com as classes de sempre (o texto passado como "padrão").
+  const { configurado, layout } = useLayoutDoCard();
+  const gradeDeProdutos = (padrao: string) => (configurado ? classesDaGrade(layout) : padrao);
+  const categoriasEmLista = configurado && layout.categorias === "lista";
+  const gradeDeCategorias = (padrao: string) =>
+    categoriasEmLista
+      ? "flex gap-3 sm:gap-4 overflow-x-auto snap-x snap-mandatory pb-3 -mx-4 px-4 [scrollbar-width:thin]"
+      : padrao;
+  const larguraNaLista = categoriasEmLista ? "w-40 sm:w-56 shrink-0 snap-start " : "";
+  const comImagem = !configurado || layout.imagem_categoria;
+  const foco =
+    " focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[hsl(var(--site-primary))]";
+  // Produto pausado só aparece (apagado, sem botão de compra) quando o
+  // lojista ligou "selo de indisponível" no editor de layout.
+  const pausadosDe = (c: { pausados?: MenuItemRow[] } | null | undefined) =>
+    configurado && layout.mostrar_indisponivel ? (c?.pausados ?? []) : [];
+  const cardsDosProdutos = (c: { items: MenuItemRow[]; pausados?: MenuItemRow[] }) => (
+    <>
+      {c.items.map((it) => (
+        <div key={it.id} className="h-full min-w-0">
+          <SiteMenuItemCard item={it} restaurant={restaurant} adicionaisCategory={adicionaisCategory}
+          vinculosDeAdicional={vinculosDeAdicional} />
+        </div>
+      ))}
+      {pausadosDe(c).map((it) => (
+        <div key={it.id} className="h-full min-w-0">
+          <SiteMenuItemCard item={it} restaurant={restaurant} indisponivel />
+        </div>
+      ))}
+    </>
+  );
   const [activeBevCatalog, setActiveBevCatalog] = useState<string | null>(null);
   const BEV_ID = "__beverages__";
   const BEV_UNCAT = "__bev_uncategorized__";
@@ -139,7 +174,7 @@ export function SiteMenuSection({ categories, restaurant, entryMode = MODO_PADRA
                 Escolha uma categoria para começar.
               </p>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
+            <div className={gradeDeCategorias("grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6")}>
               {clickableCategories.map((c) => {
                 const count = c.is_pizza
                   ? c.items.length
@@ -148,9 +183,9 @@ export function SiteMenuSection({ categories, restaurant, entryMode = MODO_PADRA
                 <button
                   key={c.id}
                   onClick={() => setActive(c.id)}
-                  className="group relative aspect-[4/3] rounded-3xl overflow-hidden border border-[hsl(var(--site-border))] bg-[hsl(var(--site-card))] hover:border-[hsl(var(--site-primary))] transition-colors duration-200 shadow-xl text-left"
+                  className={`${larguraNaLista}group relative ${comImagem ? "aspect-[4/3]" : "aspect-[2/1]"} rounded-3xl overflow-hidden border border-[hsl(var(--site-border))] bg-[hsl(var(--site-card))] hover:border-[hsl(var(--site-primary))] transition-colors duration-200 shadow-xl text-left${foco}`}
                 >
-                  {c.image_url ? (
+                  {comImagem && c.image_url ? (
                     <img
                       src={c.image_url}
                       alt={c.name}
@@ -183,7 +218,7 @@ export function SiteMenuSection({ categories, restaurant, entryMode = MODO_PADRA
                 <button
                   key={BEV_ID}
                   onClick={() => setActive(BEV_ID)}
-                  className="group relative aspect-[4/3] rounded-3xl overflow-hidden border border-[hsl(var(--site-border))] bg-[hsl(var(--site-card))] hover:border-[hsl(var(--site-primary))] transition-colors duration-200 shadow-xl text-left"
+                  className={`${larguraNaLista}group relative ${comImagem ? "aspect-[4/3]" : "aspect-[2/1]"} rounded-3xl overflow-hidden border border-[hsl(var(--site-border))] bg-[hsl(var(--site-card))] hover:border-[hsl(var(--site-primary))] transition-colors duration-200 shadow-xl text-left${foco}`}
                 >
                   <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-[hsl(var(--site-primary)/0.2)] to-[hsl(var(--site-muted))]">
                     <span className="text-7xl opacity-60">🍺</span>
@@ -292,16 +327,16 @@ export function SiteMenuSection({ categories, restaurant, entryMode = MODO_PADRA
               return (
                 <>
                   <h3 className="text-3xl sm:text-4xl font-black uppercase tracking-tight mb-8 text-[hsl(var(--site-fg))]">🍺 Bebidas</h3>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
+                  <div className={gradeDeCategorias("grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6")}>
                     {cats.map((bc) => {
                       const count = allBevs.filter(b => b.catalog_id === bc.id).length;
                       return (
                         <button
                           key={bc.id}
                           onClick={() => setActiveBevCatalog(bc.id)}
-                          className="group relative aspect-[4/3] rounded-3xl overflow-hidden border border-[hsl(var(--site-border))] bg-[hsl(var(--site-card))] hover:border-[hsl(var(--site-primary))] transition-colors duration-200 shadow-xl text-left"
+                          className={`${larguraNaLista}group relative ${comImagem ? "aspect-[4/3]" : "aspect-[2/1]"} rounded-3xl overflow-hidden border border-[hsl(var(--site-border))] bg-[hsl(var(--site-card))] hover:border-[hsl(var(--site-primary))] transition-colors duration-200 shadow-xl text-left${foco}`}
                         >
-                          {bc.image_url ? (
+                          {comImagem && bc.image_url ? (
                             <img src={bc.image_url} alt={bc.name} loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                           ) : (
                             <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-[hsl(var(--site-primary)/0.2)] to-[hsl(var(--site-muted))]">
@@ -325,7 +360,7 @@ export function SiteMenuSection({ categories, restaurant, entryMode = MODO_PADRA
                       <button
                         key={BEV_UNCAT}
                         onClick={() => setActiveBevCatalog(BEV_UNCAT)}
-                        className="group relative aspect-[4/3] rounded-3xl overflow-hidden border border-[hsl(var(--site-border))] bg-[hsl(var(--site-card))] hover:border-[hsl(var(--site-primary))] transition-colors duration-200 shadow-xl text-left"
+                        className={`${larguraNaLista}group relative ${comImagem ? "aspect-[4/3]" : "aspect-[2/1]"} rounded-3xl overflow-hidden border border-[hsl(var(--site-border))] bg-[hsl(var(--site-card))] hover:border-[hsl(var(--site-primary))] transition-colors duration-200 shadow-xl text-left${foco}`}
                       >
                         <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-[hsl(var(--site-primary)/0.2)] to-[hsl(var(--site-muted))]">
                           <span className="text-6xl opacity-60">🥤</span>
@@ -376,13 +411,8 @@ export function SiteMenuSection({ categories, restaurant, entryMode = MODO_PADRA
                   Nenhum produto disponível nesta categoria.
                 </div>
               ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-                  {selectedCat.items.map((it) => (
-                    <div key={it.id} className="h-full">
-                      <SiteMenuItemCard item={it} restaurant={restaurant} adicionaisCategory={adicionaisCategory}
-                      vinculosDeAdicional={vinculosDeAdicional} />
-                    </div>
-                  ))}
+                <div className={gradeDeProdutos("grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6")}>
+                  {cardsDosProdutos(selectedCat)}
                 </div>
               )}
             </>
@@ -418,13 +448,8 @@ export function SiteMenuSection({ categories, restaurant, entryMode = MODO_PADRA
                     Nenhum produto disponível nesta categoria.
                   </p>
                 ) : (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-8 h-full">
-                    {cat.items.map((it) => (
-                      <div key={it.id} className="h-full">
-                        <SiteMenuItemCard item={it} restaurant={restaurant} adicionaisCategory={adicionaisCategory}
-                      vinculosDeAdicional={vinculosDeAdicional} />
-                      </div>
-                    ))}
+                  <div className={gradeDeProdutos("grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-8 h-full")}>
+                    {cardsDosProdutos(cat)}
                   </div>
                 )}
               </div>
@@ -449,14 +474,14 @@ export function SiteMenuSection({ categories, restaurant, entryMode = MODO_PADRA
         {cabecalho}
 
         {!current && !bebidasAbertas ? (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+          <div className={gradeDeCategorias("grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4")}>
             {clickableCategories.map((c) => (
                <button
                  key={c.id}
                  onClick={() => setActive(c.id)}
-                 className="group relative aspect-square rounded-2xl sm:rounded-3xl overflow-hidden border border-[hsl(var(--site-border))] bg-[hsl(var(--site-card))] hover:border-primary/50 transition-colors duration-200 shadow-xl sm:shadow-2xl"
+                 className={`${larguraNaLista}group relative ${comImagem ? "aspect-square" : "aspect-[2/1]"} rounded-2xl sm:rounded-3xl overflow-hidden border border-[hsl(var(--site-border))] bg-[hsl(var(--site-card))] hover:border-primary/50 transition-colors duration-200 shadow-xl sm:shadow-2xl${foco}`}
                >
-                {c.image_url && (
+                {comImagem && c.image_url && (
                   <img
                     src={c.image_url}
                     alt={c.name}
@@ -468,7 +493,7 @@ export function SiteMenuSection({ categories, restaurant, entryMode = MODO_PADRA
                     }}
                   />
                 )}
-                {!c.image_url && (
+                {comImagem && !c.image_url && (
                   <div className="absolute inset-0 flex items-center justify-center bg-[hsl(var(--site-card))] text-[hsl(var(--site-muted-fg))]">
                     <ImageIcon className="h-10 w-10 opacity-40" />
                   </div>
@@ -494,7 +519,7 @@ export function SiteMenuSection({ categories, restaurant, entryMode = MODO_PADRA
               <button
                 key={BEV_ID}
                 onClick={() => setActive(BEV_ID)}
-                className="group relative aspect-square rounded-2xl sm:rounded-3xl overflow-hidden border border-[hsl(var(--site-border))] bg-[hsl(var(--site-card))] hover:border-primary/50 transition-colors duration-200 shadow-xl sm:shadow-2xl"
+                className={`${larguraNaLista}group relative ${comImagem ? "aspect-square" : "aspect-[2/1]"} rounded-2xl sm:rounded-3xl overflow-hidden border border-[hsl(var(--site-border))] bg-[hsl(var(--site-card))] hover:border-primary/50 transition-colors duration-200 shadow-xl sm:shadow-2xl${foco}`}
               >
                 <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-[hsl(var(--site-primary)/0.2)] to-[hsl(var(--site-muted))]">
                   <span className="text-5xl opacity-60">🍺</span>
@@ -594,13 +619,8 @@ export function SiteMenuSection({ categories, restaurant, entryMode = MODO_PADRA
                         Nenhum produto disponível nesta categoria.
                       </div>
                     ) : (
-                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 h-full">
-                        {current?.items.map((it) => (
-                          <div key={it.id} className="h-full">
-                            <SiteMenuItemCard item={it} restaurant={restaurant} adicionaisCategory={adicionaisCategory}
-                      vinculosDeAdicional={vinculosDeAdicional} />
-                          </div>
-                        ))}
+                      <div className={gradeDeProdutos("grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 h-full")}>
+                        {current && cardsDosProdutos(current)}
                       </div>
                     )}
                   </div>

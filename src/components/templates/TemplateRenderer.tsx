@@ -8,6 +8,7 @@ import { BurgerTemplate } from "./BurgerTemplate";
 import { FloatingCartButton } from "../site/FloatingCartButton";
 import { InteractionProvider } from "@/lib/interaction";
 import { ehLayoutConhecido } from "@/lib/site/menuLayout";
+import { LayoutDoCardProvider } from "@/lib/site/useLayoutDoCard";
 
 // O Bar Prime é o único modelo com estrutura própria de verdade (636 linhas,
 // com modais e fluxo de comanda). Carregar esse peso no cardápio de quem não
@@ -74,7 +75,14 @@ export function TemplateRenderer({ data: source }: TemplateRendererProps) {
 
   return (
     <InteractionProvider>
-      {rendered}
+      {/* O layout dos cards (Minha Loja → Comportamento → Layout do Cardápio)
+          vale para todos os modelos. Loja sem escolha fica como sempre foi. */}
+      <LayoutDoCardProvider
+        cardLayout={data.restaurant.site_settings?.card_layout}
+        bebidasPausadas={data.beveragesPausadas}
+      >
+        {rendered}
+      </LayoutDoCardProvider>
       {/* Universal floating cart — single instance for every template. */}
       <FloatingCartButton />
     </InteractionProvider>
