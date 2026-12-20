@@ -33,6 +33,7 @@ import {
   type ResultadoDaMontagem,
 } from "../formaDePedido";
 import { adicionaisDaCategoria, type VinculosDeAdicional } from "../adicionaisDaCategoria";
+import { FUSO_PADRAO, lerProgramacao } from "../heroSchedule";
 import { centavosParaReais, chaveDeNome, reaisParaCentavos } from "../pizza/motorDePreco";
 import type { CartLine } from "../types";
 
@@ -201,6 +202,67 @@ export function fichaDoProduto(args: {
   return fichaDoItem(args.forma, args.nicho, produto, cat);
 }
 
+/**
+ * Produto "sob consulta": sem preço próprio e sem um tamanho obrigatório que
+ * dê preço a ele. No cardápio de sempre ele aparece como "CONSULTAR" e não
+ * pode ser pedido; o passo a passo respeita a mesma regra — senão o cliente
+ * levaria por R$ 0 o que o lojista quis combinar por conversa.
+ */
+export function produtoSobConsulta(ficha: FichaDoItem): boolean {
+  const p = ficha.produto;
+  if (p.precoCentavos > 0) return false;
+  const tamanho = ficha.etapas.find((e) => e.tipo === "tamanho");
+  if (!tamanho || !tamanho.obrigatoria) return true;
+  const disponiveis = tamanho.opcoes_resolvidas.filter((o) => o.disponivel);
+  if (!disponiveis.length) return true;
+  return disponiveis.some((o) => {
+    const proprio = p.precosPorTamanho[chaveDeNome(o.nome)];
+    return (typeof proprio === "number" ? proprio : o.precoCentavos) <= 0;
+  });
+}
+
+/** O fuso da loja (o mesmo da programação da capa), ou o de Brasília. */
+export function fusoDaLoja(siteSettings: unknown): string {
+  return lerProgramacao(siteSettings).fuso || FUSO_PADRAO;
+}
+
+/**
+ * "Agora" no relógio da loja, no formato que o motor usa para a data da
+ * encomenda: o horário de parede da loja escrito como se fosse UTC. Sem
+ * isto, o servidor (que roda em UTC) e um celular em outro fuso achariam que
+ * são 3 horas mais tarde do que na loja e recusariam horários válidos.
+ */
+export function relogioDaLoja(fuso: string, instante: Date = new Date()): Date {
+  const tentar = (tz: string) => {
+    const p = Object.fromEntries(
+      new Intl.DateTimeFormat("en-US", {
+        timeZone: tz,
+        hourCycle: "h23",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+      })
+        .formatToParts(instante)
+        .map((x) => [x.type, x.value]),
+    ) as Record<string, string>;
+    const n = [p.year, p.month, p.day, p.hour, p.minute, p.second].map(Number);
+    if (n.some((x) => !Number.isFinite(x))) return null;
+    return new Date(Date.UTC(n[0], n[1] - 1, n[2], n[3] % 24, n[4], n[5]));
+  };
+  for (const tz of [fuso, FUSO_PADRAO]) {
+    try {
+      const r = tentar(tz);
+      if (r) return r;
+    } catch {
+      // Fuso desconhecido: tenta o padrão.
+    }
+  }
+  return instante;
+}
+
 // ---------------------------------------------------------------------------
 // 3. Linha do carrinho
 // ---------------------------------------------------------------------------
@@ -268,6 +330,8 @@ export function linhaDoNicho(args: {
 
 export type DadosDaLoja = {
   forma: FormaDePedido | null;
+  /** Fuso da loja, para conferir a data das encomendas no relógio dela. */
+  fuso?: string;
   catalogo: CatalogoDaLoja;
   categorias: { id: string; is_pizza?: boolean | null }[];
   vinculos?: VinculosDeAdicional;
@@ -350,7 +414,15 @@ export async function conferirItensDoNicho(args: {
   for (let i = 0; i < args.itens.length; i++) {
     const item = args.itens[i] as ItemRecebido;
     if (!temNicho(item)) {
-      saida.push(item);
+      // A fotografia oficial só pode nascer AQUI. Uma que chegue pronta do
+      // navegador é descartada — senão qualquer um mandaria à cozinha uma
+      // "montagem conferida" inventada.
+      if (item && typeof item === "object" && ("montagem_nicho" in item || "nicho" in item)) {
+        const { montagem_nicho: _m, nicho: _n, ...limpo } = item;
+        void _m;
+        void _n;
+        saida.push(limpo as ItemRecebido);
+      } else saida.push(item);
       continue;
     }
     if (!dados) return { ok: false, motivo: "cardapio_indisponivel", indice: i };
@@ -375,9 +447,27 @@ export async function conferirItensDoNicho(args: {
       produtoId: produto.id,
       vinculos: dados.vinculos,
     })!;
+    if (produtoSobConsulta(ficha)) {
+      return {
+        ok: false,
+        motivo: "montagem_invalida",
+        indice: i,
+        erros: [
+          {
+            etapa: "produto",
+            mensagem: `${produto.nome} é sob consulta: fale com a loja para combinar o preço.`,
+          },
+        ],
+      };
+    }
     // A quantidade que vale é a do carrinho, que é a que o cliente vê e paga.
     const quantidade = Number(item.quantity) || 1;
-    const r = montarItem(ficha, { ...item.nicho.escolhas, quantidade }, { agora: args.agora });
+    // O site ainda não recebe arquivos: endereço de "foto" vindo do navegador
+    // não é aceito (a comanda diz para apresentar a receita na entrega).
+    const { anexos: _a, ...receita } = item.nicho.escolhas;
+    void _a;
+    const agora = args.agora ?? relogioDaLoja(dados.fuso ?? FUSO_PADRAO);
+    const r = montarItem(ficha, { ...receita, quantidade }, { agora });
     if (!r.ok)
       return {
         ok: false,

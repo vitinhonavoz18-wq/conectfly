@@ -15,12 +15,12 @@ import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { montarVinculos } from "@/lib/site/adicionaisDaCategoria";
 import { isAdicionaisCategory, isBordasCategory } from "@/lib/site/categoryKinds";
 import { lerFormaDePedido } from "@/lib/site/formaDePedido";
-import { catalogoDoSite, type DadosDaLoja } from "./pedidoPorNicho";
+import { catalogoDoSite, fusoDaLoja, type DadosDaLoja } from "./pedidoPorNicho";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export async function carregarDadosDaLoja(restaurantId: string): Promise<DadosDaLoja | null> {
   const db = supabaseAdmin as any;
-  const [rest, cats, itens, tamanhos, bebidas, vinculos] = await Promise.all([
+  const [rest, cats, itens, tamanhos, bebidas] = await Promise.all([
     db.from("restaurants").select("id, site_settings").eq("id", restaurantId).maybeSingle(),
     db
       .from("menu_categories")
@@ -44,11 +44,20 @@ export async function carregarDadosDaLoja(restaurantId: string): Promise<DadosDa
       .select("id, name, price, is_active")
       .eq("pizzeria_id", restaurantId)
       .eq("is_active", true),
-    db.from("menu_addon_categories").select("addon_item_id, category_id"),
   ]);
   if (rest.error || !rest.data || cats.error || itens.error || tamanhos.error) return null;
 
   const categorias = (cats.data ?? []) as any[];
+  // Vínculos SÓ das categorias desta loja. A tabela não tem a loja, e lida
+  // inteira traria o caderno de todas as lojas — que o banco corta em mil
+  // linhas, perdendo vínculos desta e recusando pedidos certos.
+  const idsDasCategorias = categorias.map((c) => c.id).filter(Boolean);
+  const vinculos = idsDasCategorias.length
+    ? await db
+        .from("menu_addon_categories")
+        .select("addon_item_id, category_id")
+        .in("category_id", idsDasCategorias)
+    : { data: [], error: null };
   const bordas = new Set(categorias.filter(isBordasCategory).map((c) => c.id));
   const adicionais = new Set(categorias.filter(isAdicionaisCategory).map((c) => c.id));
   const comuns = categorias.filter((c) => !bordas.has(c.id) && !adicionais.has(c.id));
@@ -56,6 +65,7 @@ export async function carregarDadosDaLoja(restaurantId: string): Promise<DadosDa
 
   return {
     forma: lerFormaDePedido(rest.data.site_settings),
+    fuso: fusoDaLoja(rest.data.site_settings),
     categorias: comuns.map((c) => ({ id: c.id, is_pizza: c.is_pizza })),
     catalogo: catalogoDoSite({
       categorias: comuns,

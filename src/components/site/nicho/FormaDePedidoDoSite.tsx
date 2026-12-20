@@ -14,6 +14,7 @@ import {
   useEffect,
   useId,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -25,8 +26,11 @@ import {
   catalogoDaPagina,
   fichaDoProduto,
   formaDaLoja,
+  fusoDaLoja,
   linhaDoNicho,
   nichoDoProduto,
+  produtoSobConsulta,
+  relogioDaLoja,
 } from "@/lib/site/nicho/pedidoPorNicho";
 import type { VinculosDeAdicional } from "@/lib/site/adicionaisDaCategoria";
 import type { SiteData } from "@/lib/site/types";
@@ -38,6 +42,7 @@ type Valor = {
   catalogo: CatalogoDaLoja;
   categorias: Map<string, { id: string; is_pizza?: boolean | null }>;
   vinculos?: VinculosDeAdicional;
+  fuso: string;
 };
 
 const Ctx = createContext<Valor | null>(null);
@@ -60,6 +65,7 @@ export function FormaDePedidoProvider({ data, children }: { data: SiteData; chil
       catalogo,
       categorias: new Map(data.categories.map((c) => [c.id, { id: c.id, is_pizza: c.is_pizza }])),
       vinculos: data.vinculosDeAdicional,
+      fuso: fusoDaLoja(data.restaurant.site_settings),
     };
   }, [data]);
   return <Ctx.Provider value={valor}>{children}</Ctx.Provider>;
@@ -74,19 +80,32 @@ export function useMontadorDoNicho(item: { id: string; category_id?: string | nu
   const [aberto, setAberto] = useState(false);
   const [adicionado, setAdicionado] = useState(false);
 
-  const nicho = ctx ? nichoDoProduto(ctx.forma, ctx.categorias.get(item.category_id ?? "")) : null;
+  const nichoDaCategoria = ctx
+    ? nichoDoProduto(ctx.forma, ctx.categorias.get(item.category_id ?? ""))
+    : null;
   const ficha = useMemo(
     () =>
-      ctx && nicho && aberto
+      ctx && nichoDaCategoria
         ? fichaDoProduto({
             forma: ctx.forma,
-            nicho,
+            nicho: nichoDaCategoria,
             catalogo: ctx.catalogo,
             produtoId: item.id,
             vinculos: ctx.vinculos,
           })
         : null,
-    [ctx, nicho, aberto, item.id],
+    [ctx, nichoDaCategoria, item.id],
+  );
+  // Produto "sob consulta" segue no cartão de sempre (CONSULTAR, sem pedir).
+  const nicho = ficha && !produtoSobConsulta(ficha) ? nichoDaCategoria : null;
+  // O relógio da loja, lido ao abrir: a data da encomenda é conferida nele.
+  const agora = useMemo(() => (aberto && ctx ? relogioDaLoja(ctx.fuso) : undefined), [aberto, ctx]);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(
+    () => () => {
+      if (timer.current) clearTimeout(timer.current);
+    },
+    [],
   );
 
   const janela =
@@ -98,6 +117,7 @@ export function useMontadorDoNicho(item: { id: string; category_id?: string | nu
       >
         <MontadorDoNicho
           ficha={ficha}
+          agora={agora}
           onCancelar={() => setAberto(false)}
           onAdicionar={(resultado, escolhas) => {
             addLine(
@@ -111,7 +131,8 @@ export function useMontadorDoNicho(item: { id: string; category_id?: string | nu
             );
             setAberto(false);
             setAdicionado(true);
-            setTimeout(() => setAdicionado(false), 1000);
+            if (timer.current) clearTimeout(timer.current);
+            timer.current = setTimeout(() => setAdicionado(false), 1000);
           }}
         />
       </JanelaDoMontador>

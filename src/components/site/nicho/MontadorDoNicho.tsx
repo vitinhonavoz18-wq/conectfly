@@ -104,9 +104,9 @@ export function MontadorDoNicho({ ficha, saborInicial, agora, onAdicionar, onCan
                 onClick={() => setIndice(i)}
                 className={`min-h-[32px] shrink-0 rounded-full border px-2.5 text-[11px] font-medium ${
                   i === indice
-                    ? "border-[hsl(var(--site-primary))] bg-primary text-[hsl(var(--site-primary))]-foreground"
+                    ? "border-[hsl(var(--site-primary))] bg-[hsl(var(--site-primary))] text-[hsl(var(--site-primary-fg))]"
                     : comErro
-                      ? "border-destructive text-[hsl(var(--site-danger))]"
+                      ? "border-[hsl(var(--site-danger))] text-[hsl(var(--site-danger))]"
                       : "border-[hsl(var(--site-border))] text-[hsl(var(--site-muted-fg))]"
                 }`}
               >
@@ -141,7 +141,7 @@ export function MontadorDoNicho({ ficha, saborInicial, agora, onAdicionar, onCan
                   type="button"
                   size="icon"
                   variant="outline"
-                  className="h-9 w-9"
+                  className="h-9 w-9 border-[hsl(var(--site-border))] bg-transparent text-[hsl(var(--site-fg))] hover:bg-[hsl(var(--site-muted))] hover:text-[hsl(var(--site-fg))]"
                   aria-label="Diminuir"
                   onClick={() =>
                     setEscolhas((e) => ({ ...e, quantidade: Math.max(1, (e.quantidade ?? 1) - 1) }))
@@ -156,7 +156,7 @@ export function MontadorDoNicho({ ficha, saborInicial, agora, onAdicionar, onCan
                   type="button"
                   size="icon"
                   variant="outline"
-                  className="h-9 w-9"
+                  className="h-9 w-9 border-[hsl(var(--site-border))] bg-transparent text-[hsl(var(--site-fg))] hover:bg-[hsl(var(--site-muted))] hover:text-[hsl(var(--site-fg))]"
                   aria-label="Aumentar"
                   onClick={() =>
                     setEscolhas((e) => ({
@@ -205,7 +205,7 @@ export function MontadorDoNicho({ ficha, saborInicial, agora, onAdicionar, onCan
             <Button
               type="button"
               variant="ghost"
-              className="min-h-[44px] flex-1"
+              className="min-h-[44px] flex-1 border-[hsl(var(--site-border))] bg-transparent text-[hsl(var(--site-fg))] hover:bg-[hsl(var(--site-muted))] hover:text-[hsl(var(--site-fg))]"
               onClick={onCancelar}
             >
               Cancelar
@@ -214,7 +214,7 @@ export function MontadorDoNicho({ ficha, saborInicial, agora, onAdicionar, onCan
             <Button
               type="button"
               variant="outline"
-              className="min-h-[44px] flex-1"
+              className="min-h-[44px] flex-1 border-[hsl(var(--site-border))] bg-transparent text-[hsl(var(--site-fg))] hover:bg-[hsl(var(--site-muted))] hover:text-[hsl(var(--site-fg))]"
               onClick={() => setIndice((i) => Math.max(0, i - 1))}
             >
               <ChevronLeft className="mr-1 h-4 w-4" /> Voltar
@@ -406,7 +406,7 @@ function EtapaNaTela({
                       type="button"
                       size="icon"
                       variant="ghost"
-                      className="h-8 w-8"
+                      className="h-8 w-8 border-[hsl(var(--site-border))] bg-transparent text-[hsl(var(--site-fg))] hover:bg-[hsl(var(--site-muted))] hover:text-[hsl(var(--site-fg))]"
                       aria-label={`Menos ${o.nome}`}
                       onClick={() =>
                         setSel(
@@ -426,7 +426,7 @@ function EtapaNaTela({
                       type="button"
                       size="icon"
                       variant="ghost"
-                      className="h-8 w-8"
+                      className="h-8 w-8 border-[hsl(var(--site-border))] bg-transparent text-[hsl(var(--site-fg))] hover:bg-[hsl(var(--site-muted))] hover:text-[hsl(var(--site-fg))]"
                       aria-label={`Mais ${o.nome}`}
                       disabled={qtd >= o.maxQuantidade}
                       onClick={() =>
@@ -521,31 +521,18 @@ function EtapaNaTela({
   }
 
   if (etapa.tipo === "anexo") {
-    const anexos = escolhas.anexos ?? [];
+    // O cardápio ainda não recebe arquivos. Em vez de um botão que não envia
+    // nada, a orientação clara: a receita é apresentada na entrega.
     return (
       <div>
         {cabecalho("Opcional — não trava o pedido")}
         <Erros lista={erros} />
-        <Button
-          type="button"
-          variant="outline"
-          className="min-h-[44px] w-full"
-          disabled={anexos.length >= LIMITES_DA_FORMA.anexos}
-          onClick={() =>
-            setEscolhas((e) => ({
-              ...e,
-              anexos: [
-                ...(e.anexos ?? []),
-                `https://exemplo.invalid/receita-${(e.anexos ?? []).length + 1}.jpg`,
-              ],
-            }))
-          }
-        >
-          <Paperclip className="mr-1 h-4 w-4" /> Simular envio de foto ({anexos.length}/
-          {LIMITES_DA_FORMA.anexos})
-        </Button>
-        <p className="mt-2 text-[11px] text-[hsl(var(--site-muted-fg))]">
-          Na prévia nenhum arquivo é enviado. No cardápio, o cliente tira a foto pelo celular.
+        <p className="flex items-start gap-2 rounded-md border border-[hsl(var(--site-border))] p-3 text-sm">
+          <Paperclip className="mt-0.5 h-4 w-4 shrink-0" />
+          <span>
+            Se o produto exigir receita, apresente-a ao entregador na entrega ou envie a foto pelo
+            WhatsApp da loja depois de fazer o pedido.
+          </span>
         </p>
       </div>
     );

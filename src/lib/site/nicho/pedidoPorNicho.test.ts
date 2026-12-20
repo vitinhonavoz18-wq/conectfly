@@ -9,6 +9,8 @@ import {
   identidadeDoItem,
   linhaDoNicho,
   nichoDoProduto,
+  produtoSobConsulta,
+  relogioDaLoja,
   sanearFormaDePedido,
   type DadosDaLoja,
 } from "./pedidoPorNicho";
@@ -285,5 +287,132 @@ describe("forma de pedido no site — pedido enviado", () => {
       .items[0];
     expect(item).toMatchObject({ type: "other", quantity: 2, unit_price: 21, total_price: 42 });
     expect(item.nicho).toMatchObject({ produtoId: "acai" });
+  });
+});
+
+describe("forma de pedido no site — correções da revisão", () => {
+  // Bolo de encomenda: a doceria tem a etapa "Data e horário".
+  const formaDoce: FormaDePedido = {
+    ...forma,
+    nicho: "doceria",
+    categorias: { "c-bolo": "doceria" },
+    ajustes: { doceria: { quando: { antecedenciaHoras: 0 } } },
+  };
+  const catDoce = catalogoDoSite({
+    categorias: [{ id: "c-bolo", name: "Bolos" }],
+    itens: [
+      { id: "bolo", name: "Bolo de pote", category_id: "c-bolo", price: 30 },
+      { id: "consulta", name: "Bolo de casamento", category_id: "c-bolo", price: 0 },
+    ],
+    tamanhos: [],
+    bordas: [],
+    adicionais: [],
+    bebidas: [],
+  });
+  const dadosDoce: DadosDaLoja = {
+    forma: formaDoce,
+    catalogo: catDoce,
+    categorias: [{ id: "c-bolo", is_pizza: false }],
+    fuso: "America/Sao_Paulo",
+  };
+  const pedidoDeBolo = (produtoId: string, escolhas: Record<string, unknown>, preco: number) => ({
+    type: "other",
+    name: "Bolo",
+    quantity: 1,
+    unit_price: preco,
+    total_price: preco,
+    nicho: { categoriaId: "c-bolo", produtoId, escolhas },
+  });
+
+  it("relógio da loja: meio-dia em Brasília é 12:00, não 15:00", () => {
+    const r = relogioDaLoja("America/Sao_Paulo", new Date("2026-12-20T15:00:00Z"));
+    expect(r.toISOString()).toBe("2026-12-20T12:00:00.000Z");
+    // Fuso inválido cai no de Brasília em vez de quebrar.
+    expect(relogioDaLoja("Lua/Base", new Date("2026-12-20T15:00:00Z")).toISOString()).toBe(
+      "2026-12-20T12:00:00.000Z",
+    );
+  });
+
+  it("encomenda para daqui a 2 horas é aceita no horário da loja", async () => {
+    const it = pedidoDeBolo("bolo", { agendamento: "2026-12-20T14:00" }, 30);
+    const meioDia = relogioDaLoja("America/Sao_Paulo", new Date("2026-12-20T15:00:00Z"));
+    const r = await conferirItensDoNicho({
+      itens: [it],
+      subtotalEnviado: 30,
+      carregar: async () => dadosDoce,
+      agora: meioDia,
+    });
+    expect(r.ok).toBe(true);
+    // Às 11h da loja, o mesmo horário das 10h já passou: recusado.
+    const r2 = await conferirItensDoNicho({
+      itens: [pedidoDeBolo("bolo", { agendamento: "2026-12-20T10:00" }, 30)],
+      subtotalEnviado: 30,
+      carregar: async () => dadosDoce,
+      agora: meioDia,
+    });
+    expect(r2).toMatchObject({ ok: false, motivo: "montagem_invalida" });
+  });
+
+  it("produto sob consulta (preço zero) não é pedido pelo passo a passo", async () => {
+    const ficha = fichaDoProduto({
+      forma: formaDoce,
+      nicho: "doceria",
+      catalogo: catDoce,
+      produtoId: "consulta",
+    })!;
+    expect(produtoSobConsulta(ficha)).toBe(true);
+    const normal = fichaDoProduto({
+      forma: formaDoce,
+      nicho: "doceria",
+      catalogo: catDoce,
+      produtoId: "bolo",
+    })!;
+    expect(produtoSobConsulta(normal)).toBe(false);
+    const r = await conferirItensDoNicho({
+      itens: [pedidoDeBolo("consulta", {}, 0)],
+      subtotalEnviado: 0,
+      carregar: async () => dadosDoce,
+    });
+    expect(r).toMatchObject({ ok: false, motivo: "montagem_invalida" });
+  });
+
+  it("montagem 'oficial' forjada num item comum é descartada antes do painel", async () => {
+    const forjado = {
+      type: "other",
+      name: "Água",
+      quantity: 1,
+      unit_price: 0.01,
+      total_price: 0.01,
+      montagem_nicho: { descricao: "AÇAÍ 1L COM TUDO", preco_unitario_centavos: 1 },
+    };
+    const it = itemDoPedido(1);
+    const r = await conferirItensDoNicho({
+      itens: [it, forjado],
+      subtotalEnviado: it.total_price + 0.01,
+      carregar: async () => dados,
+    });
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.itens[1]).not.toHaveProperty("montagem_nicho");
+    expect(r.itens[1]).toMatchObject({ name: "Água", unit_price: 0.01 });
+  });
+
+  it("'foto' enviada pelo navegador não entra: a comanda pede a receita na entrega", async () => {
+    const formaFarma: FormaDePedido = {
+      ...forma,
+      nicho: "farmacia",
+      categorias: { "c-bolo": "farmacia" },
+      ajustes: {},
+    };
+    const d = { ...dadosDoce, forma: formaFarma };
+    const it = pedidoDeBolo("bolo", { anexos: ["https://golpe.example/receita.jpg"] }, 30);
+    const r = await conferirItensDoNicho({
+      itens: [it],
+      subtotalEnviado: 30,
+      carregar: async () => d,
+    });
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(JSON.stringify(r.itens[0])).not.toContain("golpe.example");
   });
 });
