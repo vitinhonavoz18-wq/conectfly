@@ -392,6 +392,42 @@ export const Route = createFileRoute("/api/public/submit-order")({
               );
             }
             payload.order.items = conferencia.itens;
+
+            // FORMA DE PEDIDO POR NICHO — mesma regra para o açaí, o
+            // hambúrguer, a marmita...: o item montado no passo a passo é
+            // refeito com o cardápio oficial antes de seguir para o painel.
+            const { conferirItensDoNicho } = await import("@/lib/site/nicho/pedidoPorNicho");
+            const { carregarDadosDaLoja } = await import(
+              "@/lib/site/nicho/carregarDadosDaLoja.server"
+            );
+            const doNicho = await conferirItensDoNicho({
+              itens: payload.order.items,
+              subtotalEnviado: Number(payload.order.subtotal) || 0,
+              carregar: () => carregarDadosDaLoja(r.id),
+            });
+            if (!doNicho.ok) {
+              console.warn(`[SUBMIT-ORDER] Item montado recusado na conferência: ${doNicho.motivo}`);
+              const mensagens: Record<string, string> = {
+                preco_mudou:
+                  "O preço de um ou mais itens mudou enquanto você montava. Confira o valor atualizado no carrinho e envie de novo.",
+                montagem_invalida:
+                  doNicho.motivo === "montagem_invalida" && doNicho.erros[0]
+                    ? `Um dos itens precisa de ajuste: ${doNicho.erros[0].mensagem}`
+                    : "Um dos itens tem uma escolha que não está mais disponível. Monte de novo, por favor.",
+                subtotal_inconsistente: "O valor do pedido não confere com os itens. Atualize a página e tente de novo.",
+                cardapio_indisponivel: "Não foi possível conferir o cardápio agora. Tente de novo em instantes.",
+              };
+              return new Response(
+                JSON.stringify({
+                  success: false,
+                  error: mensagens[doNicho.motivo],
+                  // Mesmo campo da pizza: o carrinho já sabe ler os preços novos dele.
+                  pizza_conferencia: doNicho,
+                }),
+                { status: doNicho.motivo === "cardapio_indisponivel" ? 503 : 422, headers },
+              );
+            }
+            payload.order.items = doNicho.itens;
           }
 
           payload.api_key = key;

@@ -1,6 +1,7 @@
 import { useCart } from "../site/CartContext";
 import { SiteBrandLogo } from "../site/SiteBrandLogo";
 import { TableQrScanButton } from "../site/TableQrScanButton";
+import { useMontadorDoNicho } from "../site/nicho/FormaDePedidoDoSite";
 import { SiteMenuSection } from "../site/SiteMenuSection";
 import { SiteBeverageSection } from "../site/SiteBeverageSection";
 import { SiteCheckout } from "../site/checkout/SiteCheckout";
@@ -515,9 +516,19 @@ export function BarPrimeTemplate({ data }: { data: SiteData }) {
 function BarPrimeItemCard({ item, restaurant }: { item: any; restaurant: any }) {
   const { addLine, items, updateQty } = useCart();
   const [isAdding, setIsAdding] = useState(false);
-  const qtyInCart = items.find((i) => i.itemId === item.id)?.quantity || 0;
+  // Forma de pedido por nicho: o botão abre o passo a passo. Itens montados
+  // entram no carrinho com outra identidade, por isso o contador +/- daqui
+  // não se aplica a eles.
+  const montador = useMontadorDoNicho(item);
+  const qtyInCart = montador.temFluxo
+    ? 0
+    : items.find((i) => i.itemId === item.id)?.quantity || 0;
 
   const handleAdd = () => {
+    if (montador.temFluxo) {
+      montador.abrir();
+      return;
+    }
     setIsAdding(true);
     addLine(
       {
@@ -604,7 +615,7 @@ function BarPrimeItemCard({ item, restaurant }: { item: any; restaurant: any }) 
               ) : (
                 <>
                   <Plus className="h-3 w-3 sm:h-4 sm:w-4 transition-transform group-hover/btn:rotate-90" />
-                  <span>Adicionar</span>
+                  <span>{montador.adicionado ? "Adicionado!" : montador.temFluxo ? "Montar" : "Adicionar"}</span>
                 </>
               )}
             </button>
@@ -617,6 +628,7 @@ function BarPrimeItemCard({ item, restaurant }: { item: any; restaurant: any }) 
           </div>
         </div>
       </div>
+      {montador.janela}
     </div>
   );
 }

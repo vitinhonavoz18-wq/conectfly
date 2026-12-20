@@ -1,5 +1,6 @@
 import type { VinculosDeAdicional } from "./adicionaisDaCategoria";
 import type { MontagemDePizza } from "./pizza/motorDePreco";
+import type { ItemDoNicho } from "./nicho/pedidoPorNicho";
 
 export type Size = { label: string; price: number };
 
@@ -261,6 +262,11 @@ export interface CartLine {
   montagem?: MontagemDePizza;
   /** Categoria de pizza (o cardápio) de onde a montagem saiu. */
   pizzaCategoryId?: string;
+  /**
+   * Item montado no passo a passo do nicho (açaí, hambúrguer, marmita...):
+   * a receita, para o servidor refazer a conta. Ver `lib/site/nicho/`.
+   */
+  nicho?: ItemDoNicho;
 }
 
 export interface DeliveryZoneRow {

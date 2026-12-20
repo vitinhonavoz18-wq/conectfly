@@ -2,6 +2,7 @@ import { CartProvider } from "./CartContext";
 import { SiteThemeWrapper } from "./SiteThemeWrapper";
 import { SiteClosedBanner } from "./SiteClosedBanner";
 import { TemplateRenderer } from "../templates/TemplateRenderer";
+import { FormaDePedidoProvider } from "./nicho/FormaDePedidoDoSite";
 import type { SiteData } from "@/lib/site/types";
 
 export function DeliverySite({ data }: { data: SiteData }) {
@@ -25,7 +26,10 @@ export function DeliverySite({ data }: { data: SiteData }) {
     >
       <CartProvider namespace={r.id || r.slug || "default"}>
         {fechada && <SiteClosedBanner hours={r.hours} />}
-        <TemplateRenderer data={data} />
+        {/* Forma de pedido por nicho: sem escolha do lojista, não muda nada. */}
+        <FormaDePedidoProvider data={data}>
+          <TemplateRenderer data={data} />
+        </FormaDePedidoProvider>
       </CartProvider>
     </SiteThemeWrapper>
   );

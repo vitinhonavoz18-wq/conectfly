@@ -4,6 +4,7 @@ import { validateApiKey } from "@/lib/api-auth";
 import { buildCorsHeaders } from "@/lib/cors";
 import { CHAVE_NO_SITE_SETTINGS, paraGravar } from "@/lib/site/menuTexts";
 import { sanearConfiguracoesRecebidas } from "@/lib/site/menuBehavior";
+import { sanearFormaDePedido } from "@/lib/site/nicho/pedidoPorNicho";
 import {
   CHAVE_NO_SITE_SETTINGS as CHAVE_DA_CAPA,
   lerProgramacao,
@@ -134,7 +135,7 @@ async function mergeJsonbSettings(restaurantId: string, patch: Record<string, an
   // `sanearConfiguracoesRecebidas`.
   const comportamento = merged.site_settings as Record<string, unknown> | undefined;
   if (comportamento && typeof comportamento === "object") {
-    merged.site_settings = sanearConfiguracoesRecebidas(comportamento);
+    merged.site_settings = sanearConfiguracoesRecebidas(sanearFormaDePedido(comportamento));
   }
 
   return merged;
