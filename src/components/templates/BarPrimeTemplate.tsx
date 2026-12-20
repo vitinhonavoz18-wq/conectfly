@@ -264,6 +264,7 @@ export function BarPrimeTemplate({ data }: { data: SiteData }) {
             restaurant={r}
             entryMode="cards"
             beverages={data.beverages ?? []}
+              imagemDasBebidas={data.imagemDasBebidas}
             beverageCatalogs={data.beverageCatalogs}
           />
         ) : (

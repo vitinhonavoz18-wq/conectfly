@@ -2,6 +2,12 @@ import { createFileRoute } from "@tanstack/react-router";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { validateApiKey } from "@/lib/api-auth";
 import { buildCorsHeaders } from "@/lib/cors";
+import {
+  categoriaParaLeitura,
+  complementoParaLeitura,
+  ehCategoriaDeAdicional,
+  ehCategoriaDeBorda,
+} from "@/lib/site/leituraParaOPainel";
 
 const CORS_OPTS = {
   methods: "GET, POST, PUT, PATCH, OPTIONS",
@@ -71,15 +77,8 @@ export const Route = createFileRoute("/api/menu-sync")({
 
           console.log(`[menu-sync] 📦 Dados carregados: \${categories.length} cat, \${products.length} prod, \${beverages.length} bev, \${combos.length} comb, \${deliveryZones.length} zones`);
 
-          const isBorda = (c: any) => {
-            const name = c.name.toLowerCase();
-            return name.includes("borda");
-          };
-          
-          const isAdicional = (c: any) => {
-            const name = c.name.toLowerCase();
-            return name.includes("adicional") || name.includes("extra");
-          };
+          const isBorda = ehCategoriaDeBorda;
+          const isAdicional = ehCategoriaDeAdicional;
 
           const borders = products.filter(p => {
             const cat = categories.find(c => c.id === p.category_id);
@@ -98,15 +97,7 @@ export const Route = createFileRoute("/api/menu-sync")({
               name: restaurant.name,
               slug: restaurant.slug
             },
-            categories: categories.map(c => ({
-              id: c.id,
-              name: c.name,
-              active: c.is_active ?? true,
-              sort_order: c.sort_order,
-              is_pizza: c.is_pizza,
-              pizza_sizes: c.pizza_sizes,
-              updated_at: (c as any).updated_at
-            })),
+            categories: categories.map(categoriaParaLeitura),
             products: products.map(i => ({
               id: i.id,
               category_id: i.category_id,
@@ -130,22 +121,8 @@ export const Route = createFileRoute("/api/menu-sync")({
               active: b.is_active ?? true,
               updated_at: b.updated_at
             })),
-            borders: borders.map(b => ({
-              id: b.id,
-              pizzeria_id: restaurant.id,
-              name: b.name,
-              price: b.price,
-              active: b.is_active ?? true,
-              updated_at: (b as any).updated_at
-            })),
-            additionals: additionals.map(a => ({
-              id: a.id,
-              pizzeria_id: restaurant.id,
-              name: a.name,
-              price: a.price,
-              active: a.is_active ?? true,
-              updated_at: (a as any).updated_at
-            })),
+            borders: borders.map(b => complementoParaLeitura(b, restaurant.id!)),
+            additionals: additionals.map(a => complementoParaLeitura(a, restaurant.id!)),
             combos: combos.map(c => ({
               id: c.id,
               name: c.name,

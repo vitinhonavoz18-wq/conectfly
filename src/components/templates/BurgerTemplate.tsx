@@ -64,6 +64,7 @@ export function BurgerTemplate({ data }: { data: SiteData }) {
               vinculosDeAdicional={data.vinculosDeAdicional}
               entryMode="cards"
               beverages={data.beverages ?? []}
+              imagemDasBebidas={data.imagemDasBebidas}
               beverageCatalogs={data.beverageCatalogs}
             />
           </div>
@@ -96,6 +97,7 @@ export function BurgerTemplate({ data }: { data: SiteData }) {
               vinculosDeAdicional={data.vinculosDeAdicional}
                 entryMode={entryMode}
                 beverages={data.beverages ?? []}
+              imagemDasBebidas={data.imagemDasBebidas}
                 beverageCatalogs={data.beverageCatalogs}
               />
             </div>

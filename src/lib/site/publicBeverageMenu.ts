@@ -9,15 +9,27 @@ function beverageKey(name: string, size: string | null, price: number) {
   return JSON.stringify([normalized(label), normalized(size ?? ""), Number(price)]);
 }
 
+/** Nome que identifica a categoria-mãe das bebidas ("Bebidas", "Beverages"). */
+const NOME_DA_CATEGORIA_DE_BEBIDAS = /^(?:bebidas?|beverages?)$/;
+
 /** Junta os dois cadastros apenas na vitrine. O painel continua editando cada registro de origem. */
 export function publicBeverageMenu(data: SiteData): SiteData {
   const visible = data.restaurant.site_settings?.beverages_visibility !== false;
   const beverages = visible ? [...(data.beverages ?? [])] : [];
   const keys = new Set(beverages.map(b => beverageKey(b.name, b.size, b.price)));
+  // As categorias de bebida saem da lista (viram o card único "Bebidas"), e
+  // a foto delas saía junto. Guardamos a foto aqui para o card usar — como
+  // tirar a placa da prateleira antiga e pendurar na prateleira nova, em vez
+  // de jogá-la fora.
+  const fotos: { url: string; principal: boolean }[] = [];
   const categories = data.categories.filter(category => {
     if (category.is_pizza || (category.type?.toUpperCase() !== "BEVERAGE" &&
         !/^(?:bebidas?|beverages?|drinks?|refrigerantes?|cervejas?|vinhos?|cocktails?|catalogo de bebidas)$/.test(normalized(category.name)))) return true;
     if (!visible || category.is_active === false || category.show_on_public_site === false || category.allow_cart_addition === false) return false;
+    const foto = typeof category.image_url === "string" ? category.image_url.trim() : "";
+    if (foto) {
+      fotos.push({ url: foto, principal: NOME_DA_CATEGORIA_DE_BEBIDAS.test(normalized(category.name)) });
+    }
     for (const item of category.items) {
       if (item.is_active === false) continue;
       const sizes = item.sizes?.length ? item.sizes : [{ label: "", price: item.price }];
@@ -39,5 +51,9 @@ export function publicBeverageMenu(data: SiteData): SiteData {
     }
     return false;
   });
-  return { ...data, categories, beverages };
+  // Preferência para a categoria chamada "Bebidas"; sem ela, a primeira
+  // categoria de bebida com foto (ex.: "Cervejas"). Sem foto nenhuma, null —
+  // e o card continua com o 🍺 de sempre.
+  const imagemDasBebidas = (fotos.find(f => f.principal) ?? fotos[0])?.url ?? null;
+  return { ...data, categories, beverages, imagemDasBebidas };
 }

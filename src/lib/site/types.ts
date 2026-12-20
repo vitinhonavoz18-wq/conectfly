@@ -235,6 +235,12 @@ export interface SiteData {
    /** Bebidas pausadas, só para o selo "Indisponível" (ver `pausados`). */
    beveragesPausadas?: BeverageRow[];
    beverageCatalogs?: BeverageCatalogRow[];
+   /**
+    * Foto do card único "Bebidas" — a da categoria de bebidas do cardápio,
+    * que sai da lista quando as bebidas são reunidas (ver publicBeverageMenu).
+    * `null`/ausente: o card mostra o 🍺.
+    */
+   imagemDasBebidas?: string | null;
    pizzaSizes?: PizzaSize[];
    /**
     * Em quais categorias cada adicional aparece: `{ idDoAdicional: [idsDeCategoria] }`.
