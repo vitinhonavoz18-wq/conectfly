@@ -31,6 +31,8 @@ interface Props {
   bordasCategory?: MenuCategoryRow & { items: MenuItemRow[] };
   beverages?: BeverageRow[];
   beverageCatalogs?: BeverageCatalogRow[];
+  /** Foto do card "Bebidas" (da categoria de bebidas). Sem foto: 🍺. */
+  imagemDasBebidas?: string | null;
 }
 
 /**
@@ -46,7 +48,7 @@ interface Props {
  * - `navigation` → grade de categorias; escolhe uma e troca pela barra.
  * - `direct`     → tudo numa rolagem só, categoria após categoria.
  */
-export function SiteMenuSection({ categories, restaurant, entryMode = MODO_PADRAO_GLOBAL, adicionaisCategory, vinculosDeAdicional, bordasCategory: bordasRecebidas, beverages, beverageCatalogs }: Props) {
+export function SiteMenuSection({ categories, restaurant, entryMode = MODO_PADRAO_GLOBAL, adicionaisCategory, vinculosDeAdicional, bordasCategory: bordasRecebidas, beverages, beverageCatalogs, imagemDasBebidas }: Props) {
   const bordasCategory = bordasRecebidas ?? categories.find(isBordasCategory);
   // Os textos institucionais do cardápio. Vêm das configurações desta loja;
   // se ela nunca personalizou, `resolverTextos` devolve exatamente as frases
@@ -220,9 +222,7 @@ export function SiteMenuSection({ categories, restaurant, entryMode = MODO_PADRA
                   onClick={() => setActive(BEV_ID)}
                   className={`${larguraNaLista}group relative ${comImagem ? "aspect-[4/3]" : "aspect-[2/1]"} rounded-3xl overflow-hidden border border-[hsl(var(--site-border))] bg-[hsl(var(--site-card))] hover:border-[hsl(var(--site-primary))] transition-colors duration-200 shadow-xl text-left${foco}`}
                 >
-                  <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-[hsl(var(--site-primary)/0.2)] to-[hsl(var(--site-muted))]">
-                    <span className="text-7xl opacity-60">🍺</span>
-                  </div>
+                  <FundoDasBebidas foto={comImagem ? imagemDasBebidas : null} tamanhoDoEmoji="text-7xl" />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent" />
                   <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5">
                     <h3 className="text-white font-black text-xl sm:text-2xl leading-tight drop-shadow uppercase tracking-tight">
@@ -521,9 +521,7 @@ export function SiteMenuSection({ categories, restaurant, entryMode = MODO_PADRA
                 onClick={() => setActive(BEV_ID)}
                 className={`${larguraNaLista}group relative ${comImagem ? "aspect-square" : "aspect-[2/1]"} rounded-2xl sm:rounded-3xl overflow-hidden border border-[hsl(var(--site-border))] bg-[hsl(var(--site-card))] hover:border-primary/50 transition-colors duration-200 shadow-xl sm:shadow-2xl${foco}`}
               >
-                <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-[hsl(var(--site-primary)/0.2)] to-[hsl(var(--site-muted))]">
-                  <span className="text-5xl opacity-60">🍺</span>
-                </div>
+                <FundoDasBebidas foto={comImagem ? imagemDasBebidas : null} tamanhoDoEmoji="text-5xl" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
                 <div className="absolute inset-x-0 bottom-0 p-2.5 sm:p-4 text-left">
                   <h3 className="text-white font-black text-sm sm:text-lg leading-tight drop-shadow">
@@ -631,5 +629,42 @@ export function SiteMenuSection({ categories, restaurant, entryMode = MODO_PADRA
         )}
       </div>
     </section>
+  );
+}
+
+/**
+ * Fundo do card único "Bebidas". Com foto, ela ocupa o card igual às outras
+ * categorias; sem foto (ou se a foto não carregar), fica o 🍺 de sempre.
+ *
+ * O 🍺 fica desenhado POR BAIXO da foto: se o endereço da foto quebrar, a
+ * foto some e o card volta a mostrar o emoji, em vez de ficar um buraco.
+ */
+export function FundoDasBebidas({
+  foto,
+  tamanhoDoEmoji,
+}: {
+  foto?: string | null;
+  tamanhoDoEmoji: string;
+}) {
+  const url = typeof foto === "string" ? foto.trim() : "";
+  return (
+    <>
+      <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-[hsl(var(--site-primary)/0.2)] to-[hsl(var(--site-muted))]">
+        <span className={`${tamanhoDoEmoji} opacity-60`}>🍺</span>
+      </div>
+      {url && (
+        <img
+          src={url}
+          alt="Bebidas"
+          loading="lazy"
+          decoding="async"
+          data-foto-das-bebidas=""
+          className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+          onError={(e) => {
+            (e.target as HTMLImageElement).style.display = "none";
+          }}
+        />
+      )}
+    </>
   );
 }

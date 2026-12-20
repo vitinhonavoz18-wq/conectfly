@@ -29,3 +29,39 @@ describe("bebidas do cardápio público", () => {
     expect(publicBeverageMenu({ ...data, categories: data.categories.map(c => ({ ...c, show_on_public_site: false })) }).beverages).toEqual(data.beverages);
   });
 });
+
+describe("foto do card único de bebidas", () => {
+  const base = (categories: unknown[]) =>
+    ({ restaurant: { site_settings: {} }, categories, beverages: [] }) as unknown as SiteData;
+
+  it("guarda a foto da categoria Bebidas, que sai da lista", () => {
+    const menu = publicBeverageMenu(
+      base([
+        { name: "Cervejas", image_url: "https://img/cervejas.webp", items: [] },
+        { name: "Bebidas", image_url: "https://img/heineken.webp", items: [] },
+        { name: "Petiscos", image_url: "https://img/petiscos.webp", items: [] },
+      ]),
+    );
+    expect(menu.imagemDasBebidas).toBe("https://img/heineken.webp");
+    expect(menu.categories.map((c) => c.name)).toEqual(["Petiscos"]);
+  });
+
+  it("sem a categoria Bebidas, usa a primeira categoria de bebida com foto", () => {
+    const menu = publicBeverageMenu(
+      base([
+        { name: "Refrigerantes", image_url: "", items: [] },
+        { name: "Cervejas", image_url: "https://img/cervejas.webp", items: [] },
+      ]),
+    );
+    expect(menu.imagemDasBebidas).toBe("https://img/cervejas.webp");
+  });
+
+  it("sem foto nenhuma (ou categoria oculta): null, e o card fica com o 🍺", () => {
+    expect(publicBeverageMenu(base([{ name: "Bebidas", image_url: null, items: [] }])).imagemDasBebidas).toBeNull();
+    expect(
+      publicBeverageMenu(
+        base([{ name: "Bebidas", image_url: "https://img/x.webp", show_on_public_site: false, items: [] }]),
+      ).imagemDasBebidas,
+    ).toBeNull();
+  });
+});

@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { buildCorsHeaders, preflightResponse } from "@/lib/cors";
+import { ehCategoriaDeAdicional, ehCategoriaDeBorda } from "@/lib/site/leituraParaOPainel";
 
 const CORS_OPTS = { methods: "GET, OPTIONS" };
 
@@ -83,8 +84,8 @@ export const Route = createFileRoute("/api/public/menu-sync/$slug/$token")({
         const pizzaSizes = sizesRes.data || [];
         const beverageCatalogs = bevCatsRes.data || [];
 
-        const isBorda = (c: any) => c.name.toLowerCase().includes("borda");
-        const isAdicional = (c: any) => c.name.toLowerCase().includes("adicional") || c.name.toLowerCase().includes("extra");
+        const isBorda = ehCategoriaDeBorda;
+        const isAdicional = ehCategoriaDeAdicional;
 
         const borders = productsRaw.filter(p => {
           const cat = categories.find(c => c.id === p.category_id);
@@ -119,7 +120,7 @@ export const Route = createFileRoute("/api/public/menu-sync/$slug/$token")({
             })),
             flavors: [],
             sizes: pizzaSizes.map(s => ({ id: s.id, name: s.name, price: Number(s.price), max_flavors: s.max_flavors, slices: s.slices, active: s.is_active ?? true, sort_order: s.sort_order })),
-            borders: borders.map(b => ({ id: b.id, name: b.name, price: b.price, active: b.is_active ?? true })),
+            borders: borders.map(b => ({ id: b.id, name: b.name, price: b.price, active: b.is_active ?? true, image_url: b.image_url ?? null })),
             drinks: beverages.map(b => ({ id: b.id, name: b.name, brand: b.brand, size: b.size, price: b.price, active: b.is_active ?? true, catalog_id: b.catalog_id ?? null, image_url: b.image_url || "" })),
             beverage_categories: beverageCatalogs.map(bc => ({
               id: bc.id,
@@ -129,7 +130,7 @@ export const Route = createFileRoute("/api/public/menu-sync/$slug/$token")({
               active: bc.active ?? true,
               sort_order: bc.sort_order,
             })),
-            addons: additionals.map(a => ({ id: a.id, name: a.name, price: a.price, active: a.is_active ?? true })),
+            addons: additionals.map(a => ({ id: a.id, name: a.name, price: a.price, active: a.is_active ?? true, image_url: a.image_url ?? null })),
             normalized_products: [
               ...productsRaw.map(i => ({
                 external_id: `sf_prod_${i.id}`,
